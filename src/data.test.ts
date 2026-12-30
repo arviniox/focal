@@ -16,6 +16,49 @@ beforeEach(async () => {
   await replaceAll({ projects: [], tasks: [] });
 });
 
+it("rejects malformed backups before replacement", async () => {
+  await saveProject("Original", "");
+  const original = await readAll();
+  const project = original.projects[0];
+  const task = {
+    id: "1",
+    projectId: project.id,
+    title: "Test",
+    description: "",
+    status: "Done",
+  };
+  expect(() => parseBackup("{")).toThrow();
+  for (const data of [
+    { projects: [{ ...project, id: "\ud800" }] },
+    { projects: [{ ...project, description: null }] },
+    { tasks: [task, task] },
+    { tasks: [{ ...task, status: "unknown" }] },
+    { tasks: [{ ...task, title: " " }] },
+  ]) {
+    expect(() =>
+      parseBackup(JSON.stringify({ version: 1, ...original, ...data })),
+    ).toThrow();
+  }
+  expect(await readAll()).toEqual(original);
+});
+
+it("protects a restored task from stale actions in another tab", async () => {
+  await saveProject("First", "");
+  await saveProject("Second", "");
+  const { projects } = await readAll();
+  await saveTask(projects[0].id, "Original", "");
+  const [task] = (await readAll()).tasks;
+  const restored = {
+    projects,
+    tasks: [{ ...task, projectId: projects[1].id }],
+  };
+  await replaceAll(restored);
+  await expect(deleteTask(task)).rejects.toThrow();
+  await expect(changeStatus(task, "Done")).rejects.toThrow();
+  await expect(saveTask(task.projectId, "Edited", "", task)).rejects.toThrow();
+  expect(await readAll()).toEqual(restored);
+});
+
 it("updates progress across completion, reopening and deletion", async () => {
   await saveProject("Orbit", "");
   const [project] = (await readAll()).projects;

@@ -1,1 +1,69 @@
-# focal
+<div align="center">
+
+# focal.
+
+**A personal project tracker that keeps your work in your browser.**
+
+[Open focal](https://arviniox.github.io/focal/) · [Quick start](#quick-start) · [Backup and restore](#local-data-and-recovery) · [Report an issue](https://github.com/arviniox/focal/issues/new)
+
+[![Release checks](https://github.com/arviniox/focal/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/arviniox/focal/actions/workflows/checks.yml)
+[![MIT license](https://img.shields.io/badge/license-MIT-007961)](LICENSE)
+
+</div>
+
+[![A focal board showing a website project at 50% completion, with four open tasks across three columns](docs/board.png)](https://arviniox.github.io/focal/)
+
+## Quick start
+
+1. [Open focal](https://arviniox.github.io/focal/) and choose **New project**. Give it a name and an optional description.
+2. Open the project and add your first task. Use its status menu to move it from **To do** to **In progress** or **Done**.
+3. Return to **Projects** to see open tasks and completion across your workspace. Search by project name or archive finished work from its menu.
+
+Every task counts equally toward progress. Reopening a task updates the percentage immediately. You decide when to archive the project and can restore it later with all its tasks.
+
+<details>
+<summary>Preview the project dashboard</summary>
+
+![The Projects view with five sample projects, open task counts and a progress chart](docs/overview.png)
+
+</details>
+
+## Local data and recovery
+
+Data lives in IndexedDB for the current browser profile and origin, including the port. Clearing site data, leaving private browsing or browser eviction can remove it. Development, preview and GitHub Pages use separate storage. Once the app loads, edits and backups work offline. Loading the app again requires access to the site.
+
+1. Open **Local data** and select **Export backup**. Store `focal-backup.json` somewhere private. It contains readable text for all projects, including archived ones, and their tasks.
+2. Before restoring, export the destination’s current data and close any other tabs editing it.
+3. Choose the file under **Restore from a backup**. Check the counts. **Cancel** keeps current data. **Replace data** overwrites the full dataset in one transaction.
+4. Check the active list, Archive and task statuses. If validation fails, choose another version 1 backup. For a storage error, check browser permissions and free space, then retry.
+
+## Run locally
+
+Use Node.js 24 and npm. From the repository root run `npm ci`, then `npm run dev`. Open the printed URL at `/focal/`. For a production preview run `npm run build` then `npm run preview`.
+
+## Contribute
+
+Create a branch and include a regression test for behavior changes. Run these checks before opening a pull request. The browser suite uses installed Google Chrome and Playwright's Firefox and WebKit.
+
+```sh
+npm run lint
+npm run format:check
+npm test
+npm run build
+npx playwright install firefox webkit
+npm run test:e2e
+```
+
+Use `npm run format` to apply formatting. The build runs strict TypeScript checks and bundles the app. Browser tests serve the built files on 127.0.0.1 port 48174 and use isolated profiles.
+
+## Architecture
+
+React keeps dialogs, search and selected columns in memory. Dexie live queries read projects and tasks together. The UI derives counts and progress from task status. Hash routes such as `/focal/#/project/<encoded-id>` let static hosting serve a single entry point.
+
+Dexie schema 1 stores projects keyed by string ID with name, description and archived flag. Tasks have their own string ID, a projectId index, title, description and status. Backup version 1 uses a JSON object with `version`, `projects` and `tasks`. The importer checks fields, uniqueness within each collection and project references before writing. For schema changes, add a new Dexie version and test upgrading existing records independently of the backup format.
+
+## Release
+
+Pushes and pull requests run **Release checks**. To publish, manually run **Release checks** on main with the publish option enabled. The workflow deploys the tested dist directory. Verify a new project’s link in the same profile after deployment.
+
+[Product requirements](docs/PRD.md) · [Roadmap](docs/ROADMAP.md) · [Release notes and verification](docs/RELEASE.md) · [MIT license](LICENSE)

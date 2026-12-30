@@ -89,14 +89,20 @@ function Menu({
       <button
         aria-label={label}
         aria-expanded={visible}
-        onClick={() => setVisible(!visible)}
+        onClick={(event) => {
+          event.currentTarget.focus();
+          setVisible(!visible);
+        }}
       >
         {trigger ?? <Ellipsis />}
       </button>
       {visible && (
         <div
           className={"popup " + (trigger ? "left-0" : "right-0")}
-          onClick={() => setVisible(false)}
+          onClick={() => {
+            ref.current?.querySelector("button")?.focus();
+            setVisible(false);
+          }}
         >
           {children}
         </div>
@@ -336,6 +342,7 @@ function Board({
 }: { project: Project; tasks: Task[] } & ViewProps) {
   const [current, setCurrent] = useState<Status>("To do");
   const [expanded, setExpanded] = useState(false);
+  const movedTask = useRef<string | null>(null);
   const lanes = statuses.map((status, i) => {
     const items = tasks.filter((t) => t.status === status);
     const Icon = statusIcons[i];
@@ -368,13 +375,14 @@ function Board({
           </div>
           <button
             className="primary"
-            onClick={() =>
+            onClick={(event) => {
+              event.currentTarget.focus();
               open({
                 kind: "task",
                 project,
                 onCreated: () => setCurrent("To do"),
-              })
-            }
+              });
+            }}
           >
             <Plus />
             New task
@@ -408,7 +416,19 @@ function Board({
                 {items
                   .slice(0, done && !expanded ? 3 : undefined)
                   .map((task) => (
-                    <article key={task.id}>
+                    <article
+                      key={task.id}
+                      ref={(card) => {
+                        if (
+                          card &&
+                          movedTask.current === task.id &&
+                          task.status === current
+                        ) {
+                          card.querySelector("button")?.focus();
+                          movedTask.current = null;
+                        }
+                      }}
+                    >
                       <h3>{task.title}</h3>
                       {task.description && <p>{task.description}</p>}
                       <div className="actions">
@@ -432,6 +452,7 @@ function Board({
                                 onClick={() =>
                                   write(async () => {
                                     await changeStatus(task, next);
+                                    movedTask.current = task.id;
                                     setCurrent(next);
                                     if (next === "Done") setExpanded(true);
                                   })

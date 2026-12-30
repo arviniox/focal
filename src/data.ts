@@ -76,6 +76,12 @@ export async function archive(project: Project) {
     throw Error("Project no longer exists.");
 }
 
+async function checkTask(task: Task, projectId: string) {
+  const stored = await db.tasks.get(task.id);
+  if (stored?.projectId !== projectId || task.projectId !== projectId)
+    throw Error("Task no longer belongs to this project.");
+}
+
 function withActiveProject(
   projectId: string,
   operation: () => Promise<unknown>,
@@ -97,10 +103,8 @@ export function saveTask(
   return withActiveProject(projectId, async () => {
     if (!title.trim()) throw Error("Enter a task title.");
     if (task) {
-      if (
-        !(await db.tasks.update(task.id, { title: title.trim(), description }))
-      )
-        throw Error("Task no longer exists.");
+      await checkTask(task, projectId);
+      await db.tasks.update(task.id, { title: title.trim(), description });
     } else
       await db.tasks.add({
         id: crypto.randomUUID(),
@@ -114,13 +118,16 @@ export function saveTask(
 
 export function changeStatus(task: Task, status: Status) {
   return withActiveProject(task.projectId, async () => {
-    if (!(await db.tasks.update(task.id, { status })))
-      throw Error("Task no longer exists.");
+    await checkTask(task, task.projectId);
+    await db.tasks.update(task.id, { status });
   });
 }
 
 export function deleteTask(task: Task) {
-  return withActiveProject(task.projectId, () => db.tasks.delete(task.id));
+  return withActiveProject(task.projectId, async () => {
+    await checkTask(task, task.projectId);
+    await db.tasks.delete(task.id);
+  });
 }
 
 export function parseBackup(text: string): Dataset {
@@ -143,6 +150,7 @@ export function parseBackup(text: string): Dataset {
   for (const p of data.projects) {
     if (
       !valid(p?.id) ||
+      /[\uD800-\uDFFF]/u.test(p.id) ||
       projects.has(p.id) ||
       !valid(p.name) ||
       typeof p.description !== "string" ||

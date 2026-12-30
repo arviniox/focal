@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { DatabaseBackup, FolderPlus, ListPlus, Trash2, X } from "lucide-react";
 import {
   deleteTask,
@@ -36,10 +36,14 @@ export function Dialog({
         ? action.task
         : undefined;
   const [name, setName] = useState(
-    item ? ("title" in item ? item.title : item.name) : "",
+    action.kind === "project"
+      ? (action.project?.name ?? "")
+      : action.kind === "task"
+        ? (action.task?.title ?? "")
+        : "",
   );
   const [description, setDescription] = useState(item?.description ?? "");
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
     dialog.querySelector<HTMLInputElement>("input[required]")?.focus();
@@ -83,7 +87,7 @@ export function Dialog({
         return;
       case "delete":
         return deleteTask(action.task);
-      case "backup":
+      case "backup": {
         if (backup) {
           await replaceAll(backup);
           location.hash = "/";
@@ -100,6 +104,7 @@ export function Dialog({
         link.download = "focal-backup.json";
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 30000);
+      }
     }
   }
   if (action.kind === "delete") {
@@ -140,7 +145,9 @@ export function Dialog({
         {backup && (
           <p>
             Replace all local projects and tasks with {backup.projects.length}{" "}
-            projects and {backup.tasks.length} tasks? This cannot be undone.
+            {backup.projects.length === 1 ? "project" : "projects"} and{" "}
+            {backup.tasks.length} {backup.tasks.length === 1 ? "task" : "tasks"}
+            ? This cannot be undone.
           </p>
         )}
       </>

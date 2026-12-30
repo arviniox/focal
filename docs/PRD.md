@@ -1,6 +1,6 @@
 # focal. Product Requirements
 
-**Status** Approved MVP scope · Requirements stage
+**Status** Approved MVP scope · Release candidate verification
 
 **Tagline** Less noise. More progress.
 
@@ -54,7 +54,7 @@ Once the interface has loaded, project and task operations and JSON backup and r
 
 | Priority | Features |
 | --- | --- |
-| Optional additions requiring a scope decision | Priorities, due dates, search, filters, drag and drop, manual theme selection, permanent project deletion |
+| Optional additions requiring a scope decision | Priorities, due dates, filters, drag and drop, manual theme selection, permanent project deletion |
 | Post-MVP candidates | Standalone dashboard, cross-project daily view, milestones, roadmap, development journal, subtasks, custom statuses, offline relaunch, PWA installation |
 | Future exploration | GitHub integration, cloud sync, merging backups, time tracking, activity heatmaps, technical debt tracking, decision records, automatic changelogs, reports, advanced analytics, desktop packaging |
 
