@@ -1,0 +1,29 @@
+name: Bug report
+description: Report a problem with focal.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public. Use sample data and omit personal backups.
+  - type: input
+    id: environment
+    attributes:
+      label: Device, operating system and browser version
+      placeholder: Pixel 7, Android 15, Chrome 135
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include whether you used the hosted site or a local build.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: Include the exact error text if available.
+    validations:
+      required: true

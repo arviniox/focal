@@ -1,10 +1,12 @@
 <div align="center">
 
+<img src="public/focal.svg" width="64" alt="" />
+
 # focal.
 
 **A personal project tracker that keeps your work in your browser.**
 
-[Open focal](https://arviniox.github.io/focal/) · [Quick start](#quick-start) · [Backup and restore](#local-data-and-recovery) · [Report an issue](https://github.com/arviniox/focal/issues/new)
+[Open focal](https://arviniox.github.io/focal/) · [Quick start](#quick-start) · [Backup and restore](#local-data-and-recovery) · [Report an issue](https://github.com/arviniox/focal/issues/new/choose)
 
 [![Release checks](https://github.com/arviniox/focal/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/arviniox/focal/actions/workflows/checks.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-007961)](LICENSE)
@@ -58,9 +60,9 @@ Use `npm run format` to apply formatting. The build runs strict TypeScript check
 
 ## Architecture
 
-React keeps dialogs, search and selected columns in memory. Dexie live queries read projects and tasks together. The UI derives counts and progress from task status. Hash routes such as `/focal/#/project/<encoded-id>` let static hosting serve a single entry point.
+React keeps dialogs, search and selected columns in memory. Dexie live queries read complete boards. The UI derives counts and progress from task status. Hash routes such as `/focal/#/project/<encoded-id>` let static hosting serve a single entry point.
 
-Dexie schema 1 stores projects keyed by string ID with name, description and archived flag. Tasks have their own string ID, a projectId index, title, description and status. Backup version 1 uses a JSON object with `version`, `projects` and `tasks`. The importer checks fields, uniqueness within each collection and project references before writing. For schema changes, add a new Dexie version and test upgrading existing records independently of the backup format.
+Dexie schema 2 stores each project and its task list together. On first open, a transaction groups existing tasks by project ID and upgrades schema 1. Each edit reads the latest board in a write transaction. Backup version 1 uses a JSON object with `version`, `projects` and `tasks`. The importer checks fields, uniqueness within each collection and project references before writing. For schema changes, add a new Dexie version and test upgrading existing records independently of the backup format.
 
 ## Release
 

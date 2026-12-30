@@ -105,14 +105,7 @@ nav button {
   width: 22px;
   height: 22px;
   margin-right: 8px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    var(--mint) 24%,
-    transparent 26% 43%,
-    var(--mint) 45% 70%,
-    transparent 72%
-  );
+  background: url("/focal.svg") center / contain no-repeat;
 }
 header,
 .heading,

@@ -17,22 +17,49 @@ export type Task = {
 };
 export type Dataset = { projects: Project[]; tasks: Task[] };
 
+type BoardRecord = Project & { tasks: Task[] };
 const db = new Dexie("focal") as Dexie & {
-  projects: Table<Project, string>;
-  tasks: Table<Task, string>;
+  projects: Table<BoardRecord, string>;
 };
-db.version(1).stores({ projects: "id", tasks: "id,projectId" });
 
-export function readAll() {
-  return db.transaction(
-    "r",
-    db.projects,
-    db.tasks,
-    async (): Promise<Dataset> => ({
-      projects: await db.projects.toArray(),
-      tasks: await db.tasks.toArray(),
-    }),
-  );
+function boards({ projects, tasks }: Dataset): BoardRecord[] {
+  const groups = new Map(projects.map((p) => [p.id, [] as Task[]]));
+  const ids = new Set<string>();
+  for (const task of tasks) {
+    const group = groups.get(task.projectId);
+    if (!group || ids.has(task.id))
+      throw Error("Invalid task reference or duplicate ID.");
+    ids.add(task.id);
+    group.push(task);
+  }
+  return projects.map(({ id, name, description, archived }) => ({
+    id,
+    name,
+    description,
+    archived,
+    tasks: groups.get(id)!,
+  }));
+}
+
+db.version(1).stores({ projects: "id", tasks: "id,projectId" });
+// Keep a board in one record so a restore needs one write per project.
+db.version(2)
+  .stores({ tasks: null })
+  .upgrade(async (tx) => {
+    const projects = await tx.table<Project>("projects").toArray();
+    const tasks = await tx.table<Task>("tasks").toArray();
+    await tx.table("projects").bulkPut(boards({ projects, tasks }));
+  });
+
+export async function readAll(): Promise<Dataset> {
+  const records = await db.projects.toArray();
+  const projects: Project[] = [];
+  const tasks: Task[] = [];
+  for (const { tasks: items, ...project } of records) {
+    projects.push(project);
+    for (const task of items) tasks.push(task);
+  }
+  return { projects, tasks };
 }
 
 export function progress(tasks: Task[]) {
@@ -68,6 +95,7 @@ export async function saveProject(
       description,
       id: crypto.randomUUID(),
       archived: false,
+      tasks: [],
     });
 }
 
@@ -76,22 +104,21 @@ export async function archive(project: Project) {
     throw Error("Project no longer exists.");
 }
 
-async function checkTask(task: Task, projectId: string) {
-  const stored = await db.tasks.get(task.id);
-  if (stored?.projectId !== projectId || task.projectId !== projectId)
-    throw Error("Task no longer belongs to this project.");
+function updateTasks(projectId: string, operation: (tasks: Task[]) => void) {
+  return db.transaction("rw", db.projects, async () => {
+    const board = await db.projects.get(projectId);
+    if (!board || board.archived) throw Error("Open an active project first.");
+    operation(board.tasks);
+    await db.projects.put(board);
+  });
 }
 
-function withActiveProject(
-  projectId: string,
-  operation: () => Promise<unknown>,
-) {
-  return db.transaction("rw", db.projects, db.tasks, async () => {
-    const project = await db.projects.get(projectId);
-    if (!project || project.archived)
-      throw Error("Open an active project first.");
-    await operation();
-  });
+function taskIndex(tasks: Task[], task: Task) {
+  const index = tasks.findIndex(
+    (item) => item.id === task.id && item.projectId === task.projectId,
+  );
+  if (index < 0) throw Error("Task no longer belongs to this project.");
+  return index;
 }
 
 export function saveTask(
@@ -100,33 +127,32 @@ export function saveTask(
   description: string,
   task?: Task,
 ) {
-  return withActiveProject(projectId, async () => {
+  return updateTasks(projectId, (tasks) => {
     if (!title.trim()) throw Error("Enter a task title.");
     if (task) {
-      await checkTask(task, projectId);
-      await db.tasks.update(task.id, { title: title.trim(), description });
-    } else
-      await db.tasks.add({
+      const index = taskIndex(tasks, task);
+      tasks[index] = { ...tasks[index], title: title.trim(), description };
+    } else {
+      tasks.push({
         id: crypto.randomUUID(),
         projectId,
         title: title.trim(),
         description,
         status: "To do",
       });
+    }
   });
 }
 
 export function changeStatus(task: Task, status: Status) {
-  return withActiveProject(task.projectId, async () => {
-    await checkTask(task, task.projectId);
-    await db.tasks.update(task.id, { status });
+  return updateTasks(task.projectId, (tasks) => {
+    tasks[taskIndex(tasks, task)].status = status;
   });
 }
 
 export function deleteTask(task: Task) {
-  return withActiveProject(task.projectId, async () => {
-    await checkTask(task, task.projectId);
-    await db.tasks.delete(task.id);
+  return updateTasks(task.projectId, (tasks) => {
+    tasks.splice(taskIndex(tasks, task), 1);
   });
 }
 
@@ -177,10 +203,9 @@ export function parseBackup(text: string): Dataset {
 }
 
 export function replaceAll(data: Dataset) {
-  return db.transaction("rw", db.projects, db.tasks, async () => {
+  return db.transaction("rw", db.projects, async () => {
+    const records = boards(data);
     await db.projects.clear();
-    await db.tasks.clear();
-    await db.projects.bulkAdd(data.projects);
-    await db.tasks.bulkAdd(data.tasks);
+    await db.projects.bulkAdd(records);
   });
 }

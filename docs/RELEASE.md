@@ -1,4 +1,8 @@
-# focal. MVP release candidate
+# focal. v1.0.0
+
+[Open focal](https://arviniox.github.io/focal/) · [Report an issue](https://github.com/arviniox/focal/issues/new/choose)
+
+This first stable release keeps your projects in the current browser profile. Existing work upgrades automatically. Version 1 JSON backups still work.
 
 ## Changes
 
@@ -9,12 +13,12 @@
 
 ## Verification
 
-Run the [development checks](../README.md#contribute) on the candidate. The browser suite tests the production bundle at `/focal/` on localhost. Tests run in temporary browser profiles with synthetic records.
+Run the [development checks](https://github.com/arviniox/focal/blob/v1.0.0/README.md#contribute) on this version. The browser suite tests the production bundle at `/focal/` on localhost. Tests run in temporary browser profiles with synthetic records.
 
 - Exercise creation, completion, reopening by direct link, archiving, restoration and offline editing after initial load.
 - Compare the complete backup before and after restoring active and archived projects in a fresh profile. Cancel a restore, reject corrupt JSON and abort a write during replacement.
 - Simulate a failed database read and check that the error is distinct from an empty project list. Abort a project save and retry it with the original input.
-- Seed a synthetic earlier IndexedDB database without the task index, load the current schema, change a status and restart the browser. The candidate defines Dexie schema 1.
+- Seed the original Dexie schema 1, upgrade to schema 2, change a status and restart the browser.
 - Check keyboard focus, touch actions, horizontal overflow and automated WCAG A/AA rules on the project form, overview and board. Mobile profiles use dark mode and include a 320 CSS pixel board check.
 
 All five unit tests and 23 browser cases passed locally. Browser restart and schema upgrade ran on all three desktop engines and were skipped on the two emulated phones. Lint, formatting, strict type checking and production build passed.
@@ -25,13 +29,13 @@ The test imports 50 active projects with 40 tasks each. It opens one board, mark
 
 | Profile | Restore and list | Open board | Change status | Export |
 | --- | ---: | ---: | ---: | ---: |
-| Chrome | 414 | 62 | 161 | 187 |
-| Firefox | 513 | 66 | 105 | 146 |
-| WebKit | 32,112 | 75 | 303 | 149 |
-| Chrome with Pixel 7 emulation | 278 | 35 | 140 | 122 |
-| WebKit with iPhone 13 emulation | 32,066 | 78 | 274 | 154 |
+| Chrome | 226 | 72 | 87 | 101 |
+| Firefox | 396 | 93 | 92 | 142 |
+| WebKit | 1,739 | 79 | 170 | 117 |
+| Chrome with Pixel 7 emulation | 186 | 74 | 116 | 126 |
+| WebKit with iPhone 13 emulation | 1,668 | 94 | 187 | 118 |
 
-All five imports completed and exported the updated status. Large restores were slow on Windows WebKit. A diagnostic run with 100-record batches took about 1.5 seconds per batch and did not improve throughput. The browser test allows up to 60 seconds for the list to appear after confirmation. This is a test timeout, not an application limit.
+All five imports completed and exported the updated status. Storing tasks with their project reduced the number of records written from 2,050 to 50. Windows WebKit took 1.74 seconds to restore this workload, down from 32.11 seconds in the previous local run.
 
 ## Limits
 

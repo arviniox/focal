@@ -96,11 +96,11 @@ test("persistent profile survives browser exit and database upgrade", async ({
       }),
     );
     await page.goto("./");
-    // Native version 1 predates Dexie's version 1 (native version 10).
+    // Reproduce the original Dexie v1 schema (native version 10).
     await page.evaluate(
       () =>
         new Promise((resolve, reject) => {
-          const request = indexedDB.open("focal", 1);
+          const request = indexedDB.open("focal", 10);
           request.onupgradeneeded = () => {
             const db = request.result;
             db.createObjectStore("projects", { keyPath: "id" }).add({
@@ -109,7 +109,9 @@ test("persistent profile survives browser exit and database upgrade", async ({
               description: "",
               archived: false,
             });
-            db.createObjectStore("tasks", { keyPath: "id" }).add({
+            const tasks = db.createObjectStore("tasks", { keyPath: "id" });
+            tasks.createIndex("projectId", "projectId");
+            tasks.add({
               id: "task",
               title: "Launch",
               description: "",
