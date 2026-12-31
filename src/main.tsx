@@ -1,10 +1,33 @@
-import { useEffect, useState, useRef, type ReactNode } from "react";
+import {
+  DetailsFields,
+  compareTasks,
+  ProjectStats,
+  readDetails,
+  TaskMeta,
+  TaskFilters,
+  matches,
+  emptyFilters,
+} from "./TaskDetails";
+import {
+  useEffectEvent,
+  useLayoutEffect,
+  useEffect,
+  useState,
+  useRef,
+  type ReactNode,
+} from "react";
 import { createRoot } from "react-dom/client";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
   Archive,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Sun,
+  Moon,
   ArchiveRestore,
   ArrowLeft,
+  ArrowUp,
+  ArrowDown,
   CheckCircle2,
   ChevronDown,
   GripVertical,
@@ -35,7 +58,10 @@ import {
 } from "lucide-react";
 import {
   archive,
+  undoDelete,
+  type Deletion,
   changeStatus,
+  toggleSubtask,
   progress,
   readAll,
   saveTask,
@@ -342,6 +368,7 @@ function Overview({
                         <small>
                           {count} open {count === 1 ? "task" : "tasks"}
                         </small>
+                        <ProjectStats tasks={groups.get(project.id)!} />
                       </div>
                       <div className="percent">
                         {percent === null ? (
@@ -418,9 +445,64 @@ function TaskEntry({
   const [title, setTitle] = useState("");
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const [expanded, expand] = useState(false);
+  function dismiss() {
+    if (busy) return;
+    const form = input.current?.form;
+    if (form?.dataset.dirty && !confirm("Discard this new task?")) return;
+    if (form) delete form.dataset.dirty;
+    setTitle("");
+
+    expand(false);
+    input.current?.focus({ preventScroll: true });
+  }
+  useEffect(() => {
+    if (!expanded) return;
+    const form = input.current!.form!;
+    const media = matchMedia("(max-width:720px)");
+    const outside: HTMLElement[] = [];
+    for (
+      let node: HTMLElement | null = form;
+      node?.parentElement && node !== document.body;
+      node = node.parentElement
+    ) {
+      for (const sibling of node.parentElement.children)
+        if (
+          sibling !== node &&
+          sibling instanceof HTMLElement &&
+          !sibling.inert
+        )
+          outside.push(sibling);
+    }
+    function lock() {
+      for (const el of outside) el.inert = media.matches;
+    }
+    lock();
+    media.addEventListener("change", lock);
+    return () => {
+      media.removeEventListener("change", lock);
+      for (const el of outside) el.inert = false;
+    };
+  }, [expanded]);
   return (
     <form
       className="task-entry"
+      onChange={(e) => {
+        e.currentTarget.dataset.dirty = "true";
+      }}
+      aria-label="New task"
+      data-open={expanded}
+      onKeyDown={(e) => {
+        if (e.nativeEvent.isComposing) return;
+        if (e.key === "Escape") {
+          e.preventDefault();
+          dismiss();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          e.currentTarget.requestSubmit();
+        }
+      }}
       onSubmit={(event) => {
         event.preventDefault();
         if (busy || !title.trim()) return;
@@ -431,10 +513,18 @@ function TaskEntry({
         setBusy(true);
         write(async () => {
           try {
-            await saveTask(projectId, title, description);
+            await saveTask(
+              projectId,
+              title,
+              description,
+              undefined,
+              readDetails(new FormData(form)),
+            );
+
             setTitle("");
+            delete form.dataset.dirty;
             form.reset();
-            form.querySelector("details")!.open = false;
+            expand(false);
             onCreated();
             input.current?.focus();
           } finally {
@@ -443,31 +533,73 @@ function TaskEntry({
         });
       }}
     >
-      <div className="flex gap-2">
+      <div className="composer-head">
+        <button
+          type="button"
+          aria-label="Expand task details"
+          onClick={() => {
+            expand(true);
+            input.current?.focus();
+          }}
+        >
+          <Plus />
+        </button>
         <input
           ref={input}
           autoFocus={autoFocus}
           aria-label="Task title"
-          placeholder={board ? "Add to To do…" : "What needs doing?"}
+          placeholder={
+            expanded
+              ? board
+                ? "Add to To do…"
+                : "What needs doing?"
+              : "New task"
+          }
           required
           readOnly={busy}
           value={title}
-          onChange={(e) => setTitle(e.target.value)}
+          onClick={() => expand(true)}
+          onChange={(e) => {
+            expand(true);
+            setTitle(e.target.value);
+          }}
         />
-        <button className="primary" disabled={busy || !title.trim()}>
-          <Plus />
-          Add task
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-label={expanded ? "Close new task" : "New task"}
+          onClick={() => {
+            if (expanded) dismiss();
+            else {
+              expand(true);
+              input.current?.focus();
+            }
+          }}
+        >
+          {expanded ? <X /> : <ChevronDown />}
         </button>
       </div>
-      <details>
-        <summary>Task description (optional)</summary>
-        <textarea
-          name="description"
-          aria-label="Task description"
-          readOnly={busy}
-          rows={2}
-        />
-      </details>
+      {expanded && (
+        <div className="compose-body">
+          <textarea
+            name="description"
+            aria-label="Task description"
+            placeholder="Add a description…"
+            readOnly={busy}
+            rows={2}
+          />
+          <DetailsFields />
+          <div className="composer-actions">
+            <button type="button" onClick={dismiss}>
+              Cancel
+            </button>
+            <button className="primary" disabled={busy || !title.trim()}>
+              <Plus />
+              Add task
+            </button>
+          </div>
+        </div>
+      )}
     </form>
   );
 }
@@ -486,11 +618,36 @@ function Board({
       statuses.find((status) => tasks.some((task) => task.status === status)) ??
       "To do",
   );
+  const [filters, setFilters] = useState(emptyFilters);
+  const visible = tasks
+    .filter((t) => matches(t, filters))
+    .sort((a, b) => compareTasks(filters.sort, a, b));
+  const [insert, setInsert] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const movedTask = useRef<string | null>(null);
   const [dragging, setDragging] = useState<Task>();
   const [target, setTarget] = useState<Status>();
-  const [lastMove, setLastMove] = useState<{ task: Task; next: Status }>();
+  const [deleted, setDeleted] = useState<Deletion>();
+  useEffect(() => {
+    if (!deleted) return;
+    const timer = setTimeout(() => setDeleted(undefined), 10000);
+    return () => clearTimeout(timer);
+  }, [deleted]);
+  function restore() {
+    if (!deleted) return;
+    write(async () => {
+      await undoDelete(deleted);
+      setDeleted(undefined);
+      setFilters(emptyFilters);
+      setCurrent(deleted.removed.status);
+      setExpanded(true);
+    });
+  }
+  const [lastMove, setLastMove] = useState<{
+    task: Task;
+    next: Status;
+    original?: string | null;
+  }>();
   const recent = tasks.find(
     (task) => task.id === lastMove?.task.id && task.status === lastMove.next,
   );
@@ -500,30 +657,112 @@ function Board({
     return () => window.clearTimeout(timeout);
   }, [lastMove]);
   function clearDrag() {
+    setInsert(null);
     setDragging(undefined);
     setTarget(undefined);
   }
-  function move(task: Task, next: Status, undo = false) {
-    if (task.status === next) return;
+  function move(
+    task: Task,
+    next: Status,
+    undo = false,
+    before?: string | null,
+  ) {
+    const original =
+      tasks[tasks.findIndex((t) => t.id === task.id) + 1]?.id ?? null;
+    if (
+      task.status === next &&
+      (before === undefined || before === original || before === task.id)
+    )
+      return;
     write(async () => {
-      await changeStatus(task, next);
-      setLastMove(board && !undo ? { task, next } : undefined);
+      await changeStatus(task, next, before);
+      setDeleted(undefined);
+      setLastMove(
+        board && !undo
+          ? {
+              task,
+              next,
+              original: before === undefined ? undefined : original,
+            }
+          : undefined,
+      );
       movedTask.current = board ? task.id : null;
-      setCurrent(next);
+      setCurrent((filters.status as Status) || next);
       if (next === "Done") setExpanded(true);
     });
   }
+  const shortcut = useEffectEvent((e: KeyboardEvent) => {
+    if (
+      e.defaultPrevented ||
+      e.altKey ||
+      e.isComposing ||
+      document.querySelector("dialog[open]")
+    )
+      return;
+    const target = e.target as HTMLElement;
+    if (target.closest("textarea,input,select,[contenteditable]")) return;
+    if (e.ctrlKey || e.metaKey) {
+      if (deleted && !e.shiftKey && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        restore();
+        return;
+      }
+      if (
+        !e.shiftKey &&
+        e.key.toLowerCase() === "z" &&
+        board &&
+        recent &&
+        lastMove
+      ) {
+        e.preventDefault();
+        move(recent, lastMove.task.status, true, lastMove.original);
+      }
+      return;
+    }
+    if (e.key.toLowerCase() === "n") {
+      e.preventDefault();
+      const input =
+        document.querySelector<HTMLInputElement>(".task-entry input");
+      input?.click();
+      input?.focus();
+    }
+    if (e.key === "/") {
+      e.preventDefault();
+      document.querySelector<HTMLInputElement>(".filter-row input")?.focus();
+    }
+  });
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => shortcut(e);
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
   function renderTask(task: Task) {
     const status = task.status;
+    const siblings = lanes.find((l) => l.status === status)!.items;
+    const position = siblings.indexOf(task);
     const done = status === "Done";
     const working = status === "In progress";
     const ActionIcon = done ? RotateCcw : working ? Check : Play;
     return (
       <article
         key={task.id}
-        draggable={board}
+        data-task={task.id}
+        data-insert={insert === task.id || undefined}
+        draggable={board && !filters.sort}
+        onClick={(e) => {
+          if (
+            !(e.target as HTMLElement).closest(
+              "button,input,summary,label,.actions,.checklist",
+            ) &&
+            !window.getSelection()?.toString()
+          )
+            open({ kind: "task", task, project });
+        }}
         onDragStart={(event) => {
-          if (!board || (event.target as Element).closest("button")) {
+          if (
+            !board ||
+            (event.target as Element).closest("button,input,summary,label")
+          ) {
             event.preventDefault();
             return;
           }
@@ -541,7 +780,7 @@ function Board({
             movedTask.current === task.id &&
             task.status === current
           ) {
-            card.querySelector("button")?.focus();
+            card.querySelector<HTMLButtonElement>(".actions button")?.focus();
             movedTask.current = null;
           }
         }}
@@ -558,9 +797,16 @@ function Board({
         )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            {board && <GripVertical className="grip" aria-hidden="true" />}
+            {board && !filters.sort && (
+              <GripVertical className="grip" aria-hidden="true" />
+            )}
             <h3 className={board ? "min-w-0 flex-1" : undefined}>
-              {task.title}
+              <button
+                className="task-title"
+                onClick={() => open({ kind: "task", task, project })}
+              >
+                {task.title}
+              </button>
             </h3>
             {!board && working && (
               <span className="working-label">
@@ -570,6 +816,10 @@ function Board({
             )}
           </div>
           {task.description && <p>{task.description}</p>}
+          <TaskMeta
+            task={task}
+            toggle={(id) => write(() => toggleSubtask(task, id))}
+          />
         </div>
         <div className="actions">
           {board && (
@@ -604,6 +854,26 @@ function Board({
             {done ? "Reopen" : status === "To do" ? "Start" : "Finish"}
           </button>
           <Menu label={"Manage " + task.title}>
+            {board && !filters.sort && position > 0 && (
+              <button
+                onClick={() =>
+                  move(task, status, false, siblings[position - 1].id)
+                }
+              >
+                <ArrowUp />
+                Move up
+              </button>
+            )}
+            {board && !filters.sort && position < siblings.length - 1 && (
+              <button
+                onClick={() =>
+                  move(task, status, false, siblings[position + 2]?.id ?? null)
+                }
+              >
+                <ArrowDown />
+                Move down
+              </button>
+            )}
             {!board && working && (
               <button onClick={() => move(task, "To do")}>
                 <RotateCcw />
@@ -620,7 +890,18 @@ function Board({
               <Pencil />
               Edit task
             </button>
-            <button onClick={() => open({ kind: "delete", task })}>
+            <button
+              onClick={() =>
+                open({
+                  kind: "delete",
+                  task,
+                  onDeleted: (d) => {
+                    setLastMove(undefined);
+                    setDeleted(d);
+                  },
+                })
+              }
+            >
               <Trash2 />
               Delete task
             </button>
@@ -630,7 +911,7 @@ function Board({
     );
   }
   const lanes = statuses.map((status, i) => {
-    const items = tasks.filter((t) => t.status === status);
+    const items = visible.filter((t) => t.status === status);
     const Icon = statusIcons[i];
     return {
       status,
@@ -646,11 +927,12 @@ function Board({
   });
   return (
     <>
-      <header>
-        <a href="#/">
+      <header className="project-header">
+        <a href="#/" aria-label="Back to projects" title="Back to projects">
           <ArrowLeft />
-          Projects
         </a>
+        <SymbolIcon id={project.id} />
+        <h1>{project.name}</h1>
         <div className="switcher" role="group" aria-label="Task view">
           {["List", "Board"].map((view) => (
             <button
@@ -668,23 +950,56 @@ function Board({
         </div>
       </header>
       <main>
-        <div className="heading">
-          <div className="flex min-w-0 items-center gap-3">
-            <SymbolIcon id={project.id} />
-            <h1>{project.name}</h1>
-          </div>
-        </div>
         {project.description && (
           <p className="description">{project.description}</p>
         )}
         {guide}
-        <TaskEntry
-          board={board}
-          autoFocus={tasks.length === 0}
-          projectId={project.id}
-          write={write}
-          onCreated={() => setCurrent("To do")}
-        />
+        {!!tasks.length && <Summary tasks={tasks} />}
+        <div className="tools">
+          {!!tasks.length && (
+            <TaskFilters
+              tasks={tasks}
+              value={filters}
+              set={(f) => {
+                setFilters(f);
+                const first = tasks.find((t) => matches(t, f));
+                if (
+                  first &&
+                  !tasks.some((t) => matches(t, f) && t.status === current)
+                )
+                  setCurrent(first.status);
+              }}
+              count={visible.length}
+            />
+          )}{" "}
+          <TaskEntry
+            board={board}
+            autoFocus={tasks.length === 0}
+            projectId={project.id}
+            write={write}
+            onCreated={() => {
+              setFilters(emptyFilters);
+              setCurrent("To do");
+            }}
+          />
+        </div>{" "}
+        {deleted && (
+          <div className="move-notice">
+            <span role="status">
+              <strong>{deleted.removed.title}</strong> deleted
+            </span>
+            <button onClick={restore}>
+              <Undo2 />
+              Undo
+            </button>
+            <button
+              aria-label="Dismiss notification"
+              onClick={() => setDeleted(undefined)}
+            >
+              <X />
+            </button>
+          </div>
+        )}
         {tasks.length === 0 ? (
           <div className="empty">
             <ListPlus />
@@ -693,10 +1008,11 @@ function Board({
           </div>
         ) : (
           <>
-            <Summary tasks={tasks} />
-            {!board ? (
+            {!visible.length ? (
+              <p className="empty">No matching tasks</p>
+            ) : !board ? (
               <section className="task-list" aria-label="Tasks">
-                {tasks.map(renderTask)}
+                {visible.map(renderTask)}
               </section>
             ) : (
               <>
@@ -713,6 +1029,24 @@ function Board({
                 </div>
                 <div className="lanes">
                   {lanes.map(({ status, items, label }) => {
+                    function dropPosition(event: React.DragEvent<HTMLElement>) {
+                      if (!dragging) return null;
+                      const cards = Array.from(
+                        event.currentTarget.querySelectorAll<HTMLElement>(
+                          "article",
+                        ),
+                      ).filter((el) => el.dataset.task !== dragging.id);
+                      const after = cards.find(
+                        (el) =>
+                          event.clientY <
+                          el.getBoundingClientRect().top + el.offsetHeight / 2,
+                      );
+                      const last = cards.at(-1)?.dataset.task;
+                      const nextHidden = last
+                        ? items[items.findIndex((t) => t.id === last) + 1]?.id
+                        : null;
+                      return after?.dataset.task ?? nextHidden ?? null;
+                    }
                     const done = status === "Done";
                     return (
                       <section
@@ -720,7 +1054,8 @@ function Board({
                         key={status}
                         data-target={target === status || undefined}
                         onDragOver={(event) => {
-                          if (!dragging || dragging.status === status) return;
+                          if (!dragging) return;
+                          setInsert(dropPosition(event));
                           event.preventDefault();
                           event.dataTransfer.dropEffect = "move";
                           setTarget(status);
@@ -736,7 +1071,8 @@ function Board({
                         onDrop={(event) => {
                           event.preventDefault();
                           // WebKit can strip custom drag data, so use the card tracked by this board.
-                          if (dragging) move(dragging, status);
+                          if (dragging)
+                            move(dragging, status, false, dropPosition(event));
                           clearDrag();
                         }}
                       >
@@ -767,26 +1103,31 @@ function Board({
                     );
                   })}
                 </div>
-                {recent && lastMove && (
-                  <div className="move-notice">
-                    <span role="status">
-                      <strong>{recent.title}</strong> moved to {recent.status}
-                    </span>
-                    <button
-                      onClick={() => move(recent, lastMove.task.status, true)}
-                    >
-                      <Undo2 />
-                      Undo
-                    </button>
-                    <button
-                      aria-label="Dismiss notification"
-                      onClick={() => setLastMove(undefined)}
-                    >
-                      <X />
-                    </button>
-                  </div>
-                )}
               </>
+            )}
+            {board && recent && lastMove && (
+              <div className="move-notice">
+                <span role="status">
+                  <strong>{recent.title}</strong>{" "}
+                  {lastMove.task.status === recent.status
+                    ? "reordered"
+                    : "moved to " + recent.status}
+                </span>
+                <button
+                  onClick={() =>
+                    move(recent, lastMove.task.status, true, lastMove.original)
+                  }
+                >
+                  <Undo2 />
+                  Undo
+                </button>
+                <button
+                  aria-label="Dismiss notification"
+                  onClick={() => setLastMove(undefined)}
+                >
+                  <X />
+                </button>
+              </div>
             )}
           </>
         )}
@@ -795,19 +1136,95 @@ function Board({
   );
 }
 
+function RecentProjects({
+  projects,
+  current,
+}: {
+  projects: Project[];
+  current?: string;
+}) {
+  const [ids, setIds] = useState<string[]>(() => {
+    try {
+      const saved = JSON.parse(preference("recent") || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+  useEffect(() => {
+    if (!current) return;
+    setIds((previous) =>
+      [current, ...previous.filter((id) => id !== current)].slice(0, 5),
+    );
+  }, [current]);
+  useEffect(() => remember("recent", JSON.stringify(ids)), [ids]);
+  const recent = ids.flatMap((id) =>
+    projects.filter((p) => !p.archived && id === p.id),
+  );
+  return recent.length ? (
+    <div className="recent-projects">
+      <small>Recent</small>
+      {recent.map((p) => (
+        <a
+          key={p.id}
+          href={"#/project/" + encodeURIComponent(p.id)}
+          title={p.name}
+          aria-label={"Open " + p.name}
+          data-active={p.id === current}
+        >
+          <SymbolIcon id={p.id} />
+          <span>{p.name}</span>
+        </a>
+      ))}
+    </div>
+  ) : null;
+}
 function App() {
+  const [theme, setTheme] = useState(() => {
+    const saved = preference("theme");
+    if (saved === "dark" || saved === "light") return saved;
+    return matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  });
+  const [compact, setCompact] = useState(
+    () => preference("sidebar") === "compact",
+  );
+  const nextTheme = theme === "dark" ? "light" : "dark";
+  const ThemeIcon = nextTheme === "dark" ? Moon : Sun;
+  const themeLabel = nextTheme === "dark" ? "Dark mode" : "Light mode";
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
   const [hash, setHash] = useState(location.hash);
   const [action, setAction] = useState<Action>();
   const [error, setError] = useState("");
   useEffect(() => {
-    function navigate() {
+    function navigate(event: HashChangeEvent) {
+      if (
+        document.querySelector("form[data-dirty]") &&
+        !confirm("Leave and discard unsaved changes?")
+      ) {
+        history.replaceState(null, "", event.oldURL);
+        return;
+      }
       setHash(location.hash);
       setAction(undefined);
       setError("");
       window.scrollTo(0, 0);
     }
+    function warn(event: BeforeUnloadEvent) {
+      if (document.querySelector("form[data-dirty]")) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+    }
+    window.addEventListener("beforeunload", warn);
     window.addEventListener("hashchange", navigate);
-    return () => window.removeEventListener("hashchange", navigate);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      window.removeEventListener("hashchange", navigate);
+    };
   }, []);
   const data = useLiveQuery(async () => {
     try {
@@ -843,19 +1260,56 @@ function App() {
     }
   };
   return (
-    <div className="shell">
+    <div className={compact ? "shell compact" : "shell"}>
       <nav>
-        <a className="brand" href="#/">
-          focal<b>.</b>
+        <a className="brand" href="#/" aria-label="Focal">
+          <span>
+            focal<b>.</b>
+          </span>
         </a>
-        <a href="#/" aria-current={!archived ? "page" : undefined}>
+        <button
+          className="collapse-sidebar"
+          aria-label={compact ? "Expand sidebar" : "Collapse sidebar"}
+          title={compact ? "Expand sidebar" : "Collapse sidebar"}
+          onClick={() => {
+            remember("sidebar", compact ? "full" : "compact");
+            setCompact(!compact);
+          }}
+        >
+          {compact ? <PanelLeftOpen /> : <PanelLeftClose />}
+        </button>
+        <a
+          href="#/"
+          title="Projects"
+          aria-label="Projects"
+          aria-current={!archived ? "page" : undefined}
+        >
           <LayoutDashboard />
-          Projects
+          <span>Projects</span>
         </a>
-        <a href="#/archive" aria-current={archived ? "page" : undefined}>
+        <a
+          href="#/archive"
+          title="Archive"
+          aria-label="Archive"
+          aria-current={archived ? "page" : undefined}
+        >
           <Archive />
-          Archive
+          <span>Archive</span>
         </a>
+        <RecentProjects projects={data.projects} current={project?.id} />
+        <button
+          type="button"
+          className="theme-control"
+          aria-label={"Switch to " + themeLabel.toLowerCase()}
+          title={"Switch to " + themeLabel.toLowerCase()}
+          onClick={() => {
+            remember("theme", nextTheme);
+            setTheme(nextTheme);
+          }}
+        >
+          <ThemeIcon key={theme} />
+          <span>{themeLabel}</span>
+        </button>
         <button
           aria-label="Local data and backups"
           onClick={() => setAction({ kind: "backup" })}

@@ -111,8 +111,17 @@ test("keyboard and touch navigation, focus and contrast", async ({
   await activate(button("Manage Launch"));
   await activate(button("Delete task"));
   await expect(page.getByRole("dialog")).toContainText("Launch");
-  await activate(button("Delete task"));
+  const hold = button("Hold to delete · 3s");
+  await activate(hold);
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await hold.focus();
+  await page.keyboard.down("Space");
+  await expect(hold).toHaveAttribute("data-holding", "true");
+  await expect(page.getByRole("dialog")).toHaveCount(0, { timeout: 6000 });
+  await page.keyboard.up("Space");
   await expect(page.locator(".featured")).toContainText("No tasks yet");
+  await button("Undo").click();
+  await expect(page.locator("article")).toContainText("Launch");
 });
 
 test("persistent profile survives browser exit and database upgrade", async ({

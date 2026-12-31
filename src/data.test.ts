@@ -131,3 +131,38 @@ it("rejects invalid files and rolls back a failed replacement", async () => {
   await expect(replaceAll(duplicate)).rejects.toThrow();
   expect(await readAll()).toEqual(original);
 });
+
+it("keeps details and completion times across backup and clears completion on reopen", async () => {
+  const id = await saveProject("Studio", "");
+  await saveTask(id!, "Plan", "", undefined, {
+    priority: "High",
+    labels: ["UI"],
+    due: "2027-01-01",
+    subtasks: [{ id: "a", title: "Draft", done: false }],
+  });
+  const [task] = (await readAll()).tasks;
+  expect(task.createdAt).toBeTruthy();
+  await changeStatus(task, "Done");
+  const data = await readAll();
+  expect(data.tasks[0].completedAt).toBeTruthy();
+  await replaceAll(parseBackup(JSON.stringify({ version: 1, ...data })));
+  expect(await readAll()).toEqual(data);
+  await changeStatus(task, "To do");
+  expect((await readAll()).tasks[0].completedAt).toBeUndefined();
+  for (const invalid of [
+    { priority: "X" },
+    { labels: [2] },
+    { due: "2026-02-31" },
+    { subtasks: [null] },
+  ]) {
+    expect(() =>
+      parseBackup(
+        JSON.stringify({
+          ...data,
+          version: 1,
+          tasks: [{ ...task, ...invalid }],
+        }),
+      ),
+    ).toThrow();
+  }
+});

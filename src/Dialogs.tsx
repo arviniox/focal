@@ -1,7 +1,10 @@
+import { HoldDelete } from "./HoldDelete";
+import { DetailsFields, readDetails } from "./TaskDetails";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { DatabaseBackup, FolderPlus, ListPlus, Trash2, X } from "lucide-react";
 import {
   deleteTask,
+  type Deletion,
   parseBackup,
   readAll,
   replaceAll,
@@ -15,7 +18,7 @@ import {
 export type Action =
   | { kind: "project"; project?: Project }
   | { kind: "task"; project: Project; task: Task }
-  | { kind: "delete"; task: Task }
+  | { kind: "delete"; task: Task; onDeleted: (d: Deletion) => void }
   | { kind: "backup" };
 
 export function Dialog({
@@ -26,6 +29,11 @@ export function Dialog({
   close: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const dirty = useRef(false);
+  function dismiss() {
+    if (!busy && (!dirty.current || window.confirm("Discard unsaved changes?")))
+      close();
+  }
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [backup, setBackup] = useState<Dataset>();
@@ -76,6 +84,8 @@ export function Dialog({
     switch (action.kind) {
       case "project": {
         const id = await saveProject(name, description.trim(), action.project);
+        if (id && ref.current)
+          delete ref.current.querySelector("form")!.dataset.dirty;
         if (id) location.hash = "/project/" + encodeURIComponent(id);
         return;
       }
@@ -85,10 +95,12 @@ export function Dialog({
           name,
           description.trim(),
           action.task,
+          readDetails(new FormData(ref.current!.querySelector("form")!)),
         );
         return;
       case "delete":
-        return deleteTask(action.task);
+        action.onDeleted(await deleteTask(action.task));
+        return;
       case "backup": {
         if (backup) {
           await replaceAll(backup);
@@ -114,7 +126,8 @@ export function Dialog({
     submit = "Delete task";
     fields = (
       <p>
-        This permanently deletes <strong>“{action.task.title}”</strong>.
+        Hold for 3 seconds to delete <strong>“{action.task.title}”</strong>.
+        Release early to cancel.
       </p>
     );
   } else if (action.kind === "backup") {
@@ -186,22 +199,46 @@ export function Dialog({
             }
           />
         </details>
+        {action.kind === "task" && <DetailsFields task={action.task} />}
       </>
     );
   }
   return (
     <dialog
       ref={ref}
+      className={action.kind === "task" ? "editor" : undefined}
       aria-labelledby="dialog-title"
       onCancel={(e) => {
         e.preventDefault();
-        if (!busy) close();
+        dismiss();
       }}
     >
       <form
+        onChange={() => {
+          if (action.kind === "project" || action.kind === "task") {
+            dirty.current = true;
+            ref.current!.querySelector("form")!.dataset.dirty = "true";
+          }
+        }}
+        onClick={(e) => {
+          if ((e.target as HTMLElement).closest(".sub-row button")) {
+            dirty.current = true;
+            e.currentTarget.dataset.dirty = "true";
+          }
+        }}
+        onKeyDown={(e) => {
+          if (
+            action.kind === "task" &&
+            (e.ctrlKey || e.metaKey) &&
+            e.key === "Enter"
+          ) {
+            e.preventDefault();
+            e.currentTarget.requestSubmit();
+          }
+        }}
         onSubmit={(e) => {
           e.preventDefault();
-          if (!busy) void run(save);
+          if (!busy && action.kind !== "delete") void run(save);
         }}
       >
         <fieldset disabled={busy}>
@@ -221,7 +258,7 @@ export function Dialog({
               type="button"
               className="ml-auto"
               aria-label="Close"
-              onClick={close}
+              onClick={dismiss}
             >
               <X />
             </button>
@@ -229,20 +266,22 @@ export function Dialog({
           {fields}
           {error && <p role="alert">{error}</p>}
           <div className="flex justify-end gap-2">
-            <button className="outline-btn" type="button" onClick={close}>
+            <button className="outline-btn" type="button" onClick={dismiss}>
               Cancel
             </button>
-            <button
-              disabled={
-                (action.kind === "project" || action.kind === "task") &&
-                !name.trim()
-              }
-              className={
-                action.kind === "delete" || backup ? "danger" : "primary"
-              }
-            >
-              {busy ? "Working…" : submit}
-            </button>
+            {action.kind === "delete" ? (
+              <HoldDelete remove={() => void run(save)} />
+            ) : (
+              <button
+                disabled={
+                  (action.kind === "project" || action.kind === "task") &&
+                  !name.trim()
+                }
+                className={backup ? "danger" : "primary"}
+              >
+                {busy ? "Working…" : submit}
+              </button>
+            )}
           </div>
         </fieldset>
       </form>

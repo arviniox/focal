@@ -2,7 +2,26 @@
 
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#fff, #181b1c);
+  --paper: light-dark(#fff, #252c2e);
+  --canvas: light-dark(#e3eae8, #101516);
+  --surface: light-dark(#f8faf9, #1b2122);
+  --edge: light-dark(#173f341a, #0005);
+  --highlight: light-dark(#ffffffd9, #ffffff12);
+  --light-rim: inset 0 1px var(--highlight);
+  --recess:
+    inset 0 1px 3px light-dark(#17382f19, #0006), 0 1px var(--highlight);
+  --raised:
+    var(--light-rim), 0 0 0 1px var(--edge),
+    0 2px 3px light-dark(#123b300c, #0002),
+    0 6px 16px light-dark(#123b300c, #0002);
+  --card-shadow:
+    var(--light-rim), 0 0 0 1px var(--edge),
+    0 2px 3px light-dark(#16382e13, #0004),
+    0 6px 11px -4px light-dark(#18393021, #0005);
+  --floating:
+    var(--light-rim), 0 0 0 1px var(--edge),
+    0 4px 9px light-dark(#17392e14, #0003),
+    0 18px 40px -10px light-dark(#102e2940, #0009);
   --ink: light-dark(#192221, #eef2f1);
   --quiet: light-dark(#5c6967, #adb9b6);
   --line: light-dark(#e2e9e6, #37413f);
@@ -11,11 +30,24 @@
   --deep: light-dark(#074b3d, #94edcc);
   --track: light-dark(#cedbd7, #596662);
   color: var(--ink);
-  background: var(--paper);
+  min-height: 100%;
+  background:
+    radial-gradient(
+      ellipse at top left,
+      light-dark(#f5faf8, #1b2b29),
+      transparent 64%
+    ),
+    var(--canvas);
   font:
     16px/1.45 Inter,
     "Segoe UI",
     sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 body {
   margin: 0;
@@ -57,13 +89,14 @@ svg {
   padding: 12px;
   display: grid;
   grid-template-columns: clamp(170px, 16vw, 224px) minmax(0, 1fr);
-  gap: 10px;
+  gap: 14px;
   margin: auto;
 }
 nav,
 main,
 header {
-  background: var(--soft);
+  background: var(--surface);
+  box-shadow: var(--raised);
   border-radius: 18px;
 }
 nav {
@@ -84,7 +117,9 @@ nav button {
 nav [aria-current] {
   background: var(--paper);
   color: var(--mint);
-  box-shadow: inset 3px 0 var(--mint);
+  box-shadow:
+    inset 3px 0 var(--mint),
+    var(--raised);
 }
 nav button {
   margin-top: auto;
@@ -127,7 +162,7 @@ header,
 header {
   min-height: 64px;
   padding: 10px 20px;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
   color: var(--quiet);
   font-size: 14px;
 }
@@ -144,7 +179,7 @@ header {
 }
 main {
   padding: clamp(16px, 2vw, 32px);
-  min-height: calc(100dvh - 98px);
+  min-height: calc(100dvh - 102px);
 }
 .heading {
   margin-bottom: 20px;
@@ -190,7 +225,12 @@ small {
 }
 .primary,
 .progress {
-  background: linear-gradient(135deg, #003d31, #008469);
+  background: linear-gradient(115deg, #034537, #006851 72%, #00775f);
+  box-shadow:
+    inset 0 1px 1px #ffffff42,
+    inset 0 -1px #00291d66,
+    0 2px 4px #002b2421,
+    0 6px 14px -6px #00503e4a;
   color: white;
 }
 .primary:hover,
@@ -246,8 +286,8 @@ article {
   min-width: 0;
 }
 .progress {
-  padding: 14px 20px;
-  margin-bottom: 22px;
+  padding: 8px 16px;
+  margin-bottom: 12px;
   border-radius: 16px;
   font-size: 14px;
 }
@@ -266,11 +306,15 @@ article {
   border-radius: inherit;
 }
 .featured .meter {
-  background: #ffffff42;
-  margin-top: 8px;
+  background: #ffffff3d;
+  box-shadow:
+    inset 0 1px 2px #001c184f,
+    0 1px #ffffff29;
+  margin-top: 5px;
 }
 .featured .meter div {
-  background: white;
+  background: linear-gradient(90deg, #f4fffc, #9ffadb);
+  box-shadow: 0 0 7px #aaffdd66;
 }
 .overview {
   grid-template-columns: 2.1fr 1fr;
@@ -419,7 +463,7 @@ article p {
   border-radius: 13px;
   padding: 5px;
   background: var(--paper);
-  box-shadow: 0 10px 30px #051f1a20;
+  box-shadow: var(--floating);
   color: var(--ink);
 }
 .popup button {
@@ -434,7 +478,9 @@ dialog {
   width: min(410px, 94%);
   margin: auto;
   padding: 25px;
-  box-shadow: 0 18px 60px #031b1733;
+  box-shadow:
+    var(--floating),
+    0 24px 80px #02161133;
 }
 dialog::backdrop {
   background: light-dark(#071d1a42, #0008);
@@ -691,7 +737,7 @@ dialog input::file-selector-button {
 .switcher [aria-pressed="true"] {
   background: var(--paper);
   color: var(--mint);
-  box-shadow: 0 1px 3px #0001;
+  box-shadow: var(--card-shadow);
 }
 .guide {
   background: var(--paper);
@@ -762,7 +808,7 @@ dialog summary {
   accent-color: var(--mint);
   cursor: pointer;
 }
-.task-list article:has(:checked) h3 {
+.task-list article:has(.tick :checked) h3 {
   text-decoration: line-through;
   color: var(--quiet);
 }
@@ -865,7 +911,8 @@ article[data-state="finished"] .advance {
   --tone: light-dark(#4162a3, #99baff);
 }
 .lanes section {
-  background: color-mix(in srgb, var(--tone) 6%, var(--soft));
+  background: color-mix(in srgb, var(--tone) 6%, light-dark(#edf1f0, #14191b));
+  box-shadow: var(--recess);
   border: 1px solid color-mix(in srgb, var(--tone) 14%, var(--soft));
   padding: 12px;
   border-radius: 18px;
@@ -883,7 +930,7 @@ article[data-state="finished"] .advance {
 }
 .lanes article {
   padding: 16px;
-  box-shadow: 0 2px 5px #122e2610;
+  box-shadow: var(--card-shadow);
   border-radius: 13px;
 }
 .lanes article:last-child {
@@ -960,11 +1007,16 @@ main:has(.move-notice) {
   padding-bottom: 100px;
 }
 @media (hover: hover) and (pointer: fine) {
-  .lanes article {
+  .lanes article[draggable="true"] {
     cursor: grab;
   }
-  .lanes article:hover {
-    box-shadow: 0 3px 10px #122e261a;
+  .lanes
+    article:not([data-dragging]):not([data-insert]):is(:hover, :focus-within) {
+    box-shadow:
+      var(--light-rim),
+      0 0 0 1px color-mix(in srgb, var(--mint) 28%, var(--edge)),
+      0 3px 6px #0c261b14,
+      0 10px 22px -6px light-dark(#12372938, #0009);
   }
 }
 @media (pointer: coarse), (max-width: 720px) {
@@ -996,5 +1048,805 @@ main:has(.move-notice) {
   }
   .move-notice button {
     padding: 0 7px;
+  }
+}
+
+.details-fields,
+.filters {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.details-fields {
+  margin-top: 10px;
+  font-size: 14px;
+}
+.field-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(138px, 100%), 1fr));
+  gap: 10px;
+}
+.details-fields label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.details-fields input:not([type="hidden"]),
+select,
+.filter-row label {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--track);
+  border-radius: 10px;
+  min-width: 0;
+  width: 100%;
+  height: 42px;
+  padding: 0 10px;
+  font-size: 15px;
+  font-weight: 400;
+  margin: 0;
+}
+.sub-row,
+.filter-row,
+.filter-result,
+.checklist label,
+.checklist summary,
+.filter-row label,
+.filter-options,
+.chips,
+.chips span,
+.chips time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.sub-row input[type="checkbox"],
+.checklist input {
+  height: 17px;
+  width: 17px;
+  flex: none;
+  accent-color: var(--mint);
+}
+.add-sub,
+.filter-result button {
+  justify-self: start;
+  color: var(--mint);
+  background: var(--soft);
+}
+.filters {
+  margin: 14px 0;
+}
+.filter-row label {
+  color: var(--quiet);
+  flex: 1;
+}
+.filter-row input {
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
+}
+.filter-row button {
+  border: 1px solid var(--track);
+  height: 42px;
+}
+.filter-row button[aria-expanded="true"] {
+  background: var(--soft);
+  color: var(--mint);
+}
+.filter-options {
+  flex-wrap: wrap;
+}
+.filter-options select {
+  flex: 1 1 130px;
+}
+.filter-result {
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--quiet);
+}
+.chips {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.chips span,
+.chips time,
+.checklist summary {
+  font-size: 12px;
+  font-weight: 550;
+  gap: 5px;
+  color: var(--quiet);
+}
+.chips span {
+  display: inline-flex;
+  border-radius: 6px;
+  background: var(--soft);
+  padding: 3px 7px;
+  max-width: 100%;
+}
+.chips svg,
+.checklist svg {
+  width: 14px;
+  height: 14px;
+}
+.chips [data-priority] {
+  color: var(--mint);
+  background: color-mix(in srgb, currentColor 9%, var(--paper));
+}
+.chips [data-priority="Urgent"],
+.chips .late {
+  color: light-dark(#b63245, #ff929c);
+}
+.chips [data-priority="High"] {
+  color: light-dark(#945005, #ffc069);
+}
+.chips [data-priority="Medium"] {
+  color: light-dark(#405caa, #acbfff);
+}
+.checklist summary {
+  margin-top: 9px;
+  cursor: pointer;
+  color: var(--mint);
+  width: fit-content;
+  min-height: 26px;
+}
+.checklist summary:after {
+  content: "⌄";
+}
+.checklist[open] summary:after {
+  transform: rotate(180deg);
+}
+.checklist label {
+  font-size: 14px;
+  padding: 5px 0;
+  cursor: pointer;
+}
+.checklist label:has(:checked) {
+  text-decoration: line-through;
+  color: var(--quiet);
+}
+.lanes article[data-insert] {
+  box-shadow:
+    0 -4px var(--mint),
+    var(--card-shadow);
+}
+dialog:has(.details-fields) {
+  width: min(480px, 96%);
+  max-height: 92dvh;
+  overflow: auto;
+}
+dialog:has(.details-fields) fieldset {
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(175px, 26%);
+  gap: 10px;
+  margin: 16px 0;
+  align-items: start;
+}
+.tools .filters {
+  display: contents;
+}
+.filter-row select {
+  width: auto;
+  max-width: 122px;
+}
+.filter-result,
+.filter-options {
+  grid-column: 1/-1;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.filter-result button {
+  min-height: 32px;
+  color: var(--deep);
+  background: color-mix(in srgb, var(--mint) 10%, var(--paper));
+}
+.filter-result button:last-child {
+  margin-left: auto;
+  background: none;
+  color: var(--mint);
+}
+.filter-options button[aria-pressed="true"] {
+  background: var(--deep);
+  color: var(--paper);
+}
+.task-entry {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--mint);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.composer-head,
+.composer-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mint);
+}
+.composer-head {
+  padding-left: 12px;
+  cursor: text;
+}
+.composer-head input {
+  border: none;
+  padding: 0;
+  height: 40px;
+  color: var(--ink);
+}
+.composer-head input::placeholder {
+  color: var(--mint);
+  font-weight: 600;
+}
+.composer-head input:focus {
+  outline: none;
+}
+.task-entry:focus-within {
+  outline: 3px solid color-mix(in srgb, var(--mint) 30%, transparent);
+}
+.task-entry:only-child,
+.task-entry[data-open="true"] {
+  grid-column: 1/-1;
+  grid-row: auto;
+}
+.task-entry[data-open="true"] {
+  padding: 10px;
+}
+.tools:has([data-open="true"]) .filter-row {
+  grid-column: 1/-1;
+}
+.compose-body {
+  padding: 0 8px 4px;
+  animation: reveal 0.17s ease-out;
+}
+.compose-body .details-fields {
+  grid-template-columns: 1.3fr 1fr;
+  align-items: end;
+}
+.compose-body .sub-row,
+.compose-body .add-sub {
+  grid-column: 1/-1;
+}
+.composer-actions {
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+.task-title {
+  display: inline;
+  text-align: left;
+  min-height: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.task-title:hover {
+  background: transparent;
+  color: var(--mint);
+}
+article[data-task] {
+  cursor: pointer;
+}
+.lanes article[data-task] {
+  padding: 12px;
+  margin-bottom: 9px;
+}
+.lanes .actions {
+  margin: 8px -4px -5px;
+}
+.lanes .actions button {
+  min-height: 34px;
+}
+.checklist progress {
+  height: 5px;
+  max-width: 66px;
+  flex: 1;
+  accent-color: var(--mint);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.checklist summary {
+  width: 100%;
+}
+.checklist progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.checklist progress::-webkit-progress-value {
+  background: var(--mint);
+}
+.project-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-size: 12px;
+  color: var(--quiet);
+  font-weight: 400;
+}
+.project-stats .late {
+  color: light-dark(#b63245, #ff929c);
+}
+@media (hover: hover) and (pointer: fine) {
+  article[data-task]:not(:hover):not(:focus-within) .actions > .relative {
+    opacity: 0;
+  }
+  article .actions > .relative {
+    transition: opacity 0.15s;
+  }
+}
+@media (min-width: 721px) {
+  dialog.editor:has(.details-fields) {
+    margin: 0 0 0 auto;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 20px 0 0 20px;
+    animation: slide 0.2s ease-out;
+  }
+  dialog.editor::backdrop {
+    backdrop-filter: none;
+    background: #06191132;
+  }
+  .editor fieldset > div:last-child {
+    position: sticky;
+    bottom: 0;
+    background: var(--paper);
+    padding: 10px 0;
+  }
+}
+@media (max-width: 1020px) {
+  .tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .task-entry {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .compose-body .details-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  body:has(.task-entry[data-open="true"]) {
+    overflow: hidden;
+  }
+  .task-entry[data-open="true"] {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 30;
+    max-height: 94dvh;
+    overflow: auto;
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow:
+      var(--floating),
+      0 0 0 100vmax #06191160;
+    padding: 16px 8px max(12px, env(safe-area-inset-bottom));
+    animation: reveal 0.18s ease-out;
+  }
+  .composer-actions {
+    position: sticky;
+    bottom: 0;
+    background: var(--paper);
+    padding: 8px 0;
+  }
+  .filter-row {
+    flex-wrap: wrap;
+  }
+  .filter-row label {
+    flex: 1 1 145px;
+  }
+  .filter-row select {
+    flex: 1;
+    max-width: 120px;
+  }
+  .lanes .actions button {
+    min-height: 42px;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateX(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .compose-body,
+  .task-entry[data-open="true"],
+  dialog.editor:has(.details-fields) {
+    animation: none;
+  }
+}
+
+.composer-head > button:first-child {
+  padding: 0 4px;
+}
+.composer-head {
+  padding-left: 6px;
+}
+@media (max-width: 420px) {
+  .filter-row label {
+    flex-basis: 100%;
+  }
+  .filter-row button,
+  .filter-row select {
+    flex: 1;
+    max-width: none;
+  }
+}
+
+.panel,
+.task-list,
+.guide {
+  box-shadow: var(--raised);
+}
+.task-entry[data-open="false"],
+.filter-row button,
+.filter-row select {
+  box-shadow:
+    var(--light-rim),
+    0 2px 3px var(--edge);
+}
+.search,
+.filter-row label,
+.switcher,
+.details-fields input:not([type="hidden"]):not([type="checkbox"]),
+.details-fields select,
+textarea,
+dialog input[required] {
+  box-shadow: var(--recess);
+}
+@media (min-width: 721px) {
+  .task-entry[data-open="true"] {
+    box-shadow: var(--floating);
+  }
+}
+
+.task-list article:hover {
+  background: color-mix(in srgb, var(--mint) 4%, var(--paper));
+}
+.lanes h2 span {
+  box-shadow: 0 1px 2px var(--edge);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lanes article:not([data-dragging]) {
+    transition: box-shadow 0.16s ease-out;
+  }
+  .primary:active:not(:disabled),
+  .filter-row button:active {
+    transform: translateY(1px);
+    box-shadow: var(--recess);
+  }
+}
+
+/* Project navigation */
+.project-header {
+  gap: 12px;
+  padding: 12px 18px;
+  color: var(--ink);
+}
+.project-header h1 {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(21px, 2.2vw, 29px);
+  letter-spacing: -0.7px;
+}
+.project-header .switcher {
+  flex: none;
+}
+.project-header + main {
+  padding-top: 18px;
+}
+.project-header + main .description {
+  margin: 0 0 12px;
+}
+nav {
+  min-width: 0;
+}
+nav button {
+  margin: 0;
+}
+.collapse-sidebar {
+  position: absolute;
+  right: 10px;
+  top: 20px;
+}
+.theme-control {
+  margin-top: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .theme-control svg {
+    animation: theme-icon 0.2s ease-out;
+  }
+}
+@keyframes theme-icon {
+  from {
+    transform: rotate(-30deg) scale(0.75);
+  }
+}
+.recent-projects {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.recent-projects small {
+  margin: 0 10px 7px;
+}
+.recent-projects a {
+  width: 100%;
+  gap: 8px;
+}
+.recent-projects a > span:last-child {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.recent-projects .symbol {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+}
+.recent-projects svg {
+  width: 15px;
+}
+.recent-projects [data-active="true"] {
+  color: var(--ink);
+  background: var(--line);
+}
+@media (min-width: 951px) {
+  .compact {
+    grid-template-columns: 68px minmax(0, 1fr);
+  }
+  .compact nav {
+    padding-inline: 8px;
+  }
+  .compact nav a,
+  .compact nav button {
+    justify-content: center;
+  }
+  .compact .brand {
+    margin: 0;
+  }
+  .compact .brand:before {
+    margin: 0;
+  }
+  .compact .collapse-sidebar {
+    position: static;
+    margin-bottom: 22px;
+  }
+  .compact nav a > span:not(.symbol),
+  .compact nav button span,
+  .compact .recent-projects small {
+    display: none;
+  }
+  .compact .theme-control {
+    align-self: center;
+  }
+}
+@media (max-width: 950px) {
+  .collapse-sidebar,
+  .recent-projects {
+    display: none;
+  }
+  nav .theme-control {
+    margin: 0;
+  }
+  nav .brand {
+    margin-right: auto;
+  }
+}
+@media (max-width: 950px) {
+  nav .theme-control {
+    width: 40px;
+    justify-content: center;
+  }
+  .theme-control span {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  nav {
+    padding: 3px 5px;
+  }
+  nav a,
+  .brand,
+  nav button {
+    padding-inline: 5px;
+  }
+  nav a:not(.brand) svg {
+    display: block;
+  }
+  nav a:not(.brand) span {
+    display: none;
+  }
+  .project-header {
+    padding: 5px;
+    gap: 4px;
+  }
+  .project-header .symbol {
+    display: none;
+  }
+  .project-header h1 {
+    font-size: 19px;
+  }
+  .project-header .switcher button {
+    min-height: 36px;
+    padding: 0 8px;
+  }
+  .project-header + main {
+    padding-top: 12px;
+  }
+  .project-header + main .description {
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .progress {
+    padding: 6px 12px;
+    font-size: 13px;
+    margin-bottom: 8px;
+    border-radius: 11px;
+  }
+  .progress strong {
+    font-size: 16px;
+  }
+  .featured .meter {
+    height: 4px;
+    margin: 3px 0;
+  }
+  .tools {
+    margin: 10px 0;
+    gap: 7px;
+  }
+  .tools .filter-row {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .tools .filter-row label {
+    flex: 1 1 0;
+    padding: 0 7px;
+    gap: 4px;
+  }
+  .tools .filter-row button {
+    flex: none;
+    font-size: 13px;
+    gap: 4px;
+    padding: 0 6px;
+  }
+  .tools .filter-row select {
+    flex: none;
+    width: 72px;
+    font-size: 13px;
+    padding: 0 3px;
+  }
+  .filter-row input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 355px) {
+  .tools .filter-row svg {
+    display: none;
+  }
+  .project-header .switcher button {
+    padding-inline: 6px;
+  }
+}
+/* Hold confirmation */
+.hold-delete {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  min-height: 46px;
+}
+.hold-delete:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #790f1a;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.hold-delete[data-holding="true"]:before {
+  animation-name: hold;
+  animation-duration: inherit;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+.hold-delete[data-holding="true"] {
+  background: #b33137;
+}
+@keyframes hold {
+  to {
+    transform: scaleX(1);
+  }
+}
+dialog:has(.hold-delete) fieldset > div:last-child {
+  align-items: center;
+  flex-wrap: wrap;
+}
+dialog:has(.hold-delete) .hold-delete {
+  flex: 0 0 auto;
+  padding: 0 14px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root,
+  nav,
+  main,
+  header,
+  .panel,
+  .task-list,
+  .lanes section,
+  article[data-task],
+  .switcher button,
+  .meter div,
+  .checklist progress,
+  .theme-control,
+  .filter-row button,
+  .project-link {
+    transition:
+      background-color 0.2s ease,
+      color 0.18s ease,
+      box-shadow 0.18s ease,
+      border-color 0.2s ease,
+      width 0.32s ease;
+  }
+  .popup,
+  dialog:not(.editor),
+  .filter-options,
+  .filter-result,
+  .checklist[open] label {
+    animation: enter 0.16s ease-out;
+  }
+  .move-notice {
+    animation: notice 0.22s ease-out;
+  }
+  .lanes article {
+    animation: enter 0.16s ease-out;
+  }
+  dialog::backdrop {
+    animation: fade-in 0.18s ease-out;
+  }
+  .shell {
+    transition: grid-template-columns 0.24s ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+  .hold-delete[data-holding="true"]:before {
+    animation-timing-function: steps(3);
+  }
+}
+@keyframes enter {
+  from {
+    translate: 0 4px;
+  }
+}
+@keyframes notice {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }

@@ -6,14 +6,19 @@
 
 **A personal project tracker that keeps your work in your browser.**
 
-[Open focal](https://arviniox.github.io/focal/) · [Quick start](#quick-start) · [Chrome side panel](#chrome-side-panel) · [Backup and restore](#local-data-and-recovery) · [Report an issue](https://github.com/arviniox/focal/issues/new/choose)
+[Open focal](https://arviniox.github.io/focal/) · [Quick start](#quick-start) · [Appearance](#appearance-and-navigation) · [Chrome side panel](#chrome-side-panel) · [Backup and restore](#local-data-and-recovery) · [Report an issue](https://github.com/arviniox/focal/issues/new/choose)
 
 [![Release checks](https://github.com/arviniox/focal/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/arviniox/focal/actions/workflows/checks.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-007961)](LICENSE)
 
 </div>
 
-[![A focal board showing a website project at 50% completion, with three open tasks across three columns](docs/board.png)](https://arviniox.github.io/focal/)
+<a href="https://arviniox.github.io/focal/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/board-dark.png">
+    <img src="docs/board.png" alt="Focal 1.3.0 showing a Studio launch board with six tasks and a subtask checklist">
+  </picture>
+</a>
 
 ## Quick start
 
@@ -23,6 +28,22 @@
 4. Return to **Projects** to see open tasks and progress across your workspace. Search by project name or archive a finished project from its menu. You can restore it later with all its tasks.
 
 Each task counts equally. If you finish two of four tasks, the project shows 50% completion. Reopening one drops it to 25%.
+
+### Task details in 1.3.0
+
+Select **New task** to expand the composer. Click a card or choose **Edit task** to open the editor. Pick a priority, set a due date, enter comma-separated labels and add checklist items. Check subtasks directly on the card. Only parent tasks count toward project progress. The editor shows recorded creation, update and completion times. Older tasks have no creation timestamp.
+
+Press **N** for a new task, **/** to search, **Esc** to close a form, **Ctrl+Enter** to save or **Ctrl+Z** to undo a recent board move outside text fields.
+
+Search titles, descriptions, labels and subtasks. Combine filters for priority, label, status and overdue tasks. Sort by priority, due date, last update or title. Remove the sort chip to return to manual ordering. The progress bar always covers the whole project. Drag cards within a board column or choose **Move up** or **Move down** from the card menu. The saved order also applies in List.
+
+To delete a task, open its menu and choose **Delete task**. Hold the red button for three seconds using a pointer, Space or Enter. Release early to cancel. **Undo** restores the last deletion for ten seconds while you stay in the project.
+
+### Appearance and navigation
+
+Tap the **moon** to switch to dark mode or the **sun** to switch back to light mode. The button sits above **Local data** in the desktop sidebar and in the top bar on mobile. Focal starts with your device’s color scheme and remembers your choice in this browser after you switch.
+
+On desktop, collapse the sidebar for more space or reopen one of the five most recently visited active projects.
 
 ### List and Board
 
@@ -34,7 +55,7 @@ Both views show the same tasks. Focal remembers your last view across projects i
 <details>
 <summary>Preview the project dashboard</summary>
 
-![The Projects view with three sample projects, open task counts and a progress chart](docs/overview.png)
+![The Projects view with the next due date, overdue count and a progress chart](docs/overview.png)
 
 </details>
 
@@ -42,7 +63,7 @@ Both views show the same tasks. Focal remembers your last view across projects i
 
 The side panel opens the published Focal site alongside your current tab. The panel and website share projects in the same Chrome profile. Both need an internet connection to start.
 
-[Download the v1.2.1 ZIP](https://github.com/arviniox/focal/releases/download/v1.2.1/focal-extension-1.2.1.zip) · [Release notes](docs/RELEASE.md) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
+[Download the v1.3.0 ZIP](https://github.com/arviniox/focal/releases/download/v1.3.0/focal-extension-1.3.0.zip) · [Release notes](docs/RELEASE.md) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
 
 ### Install in desktop Chrome 123 or later
 

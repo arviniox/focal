@@ -8,7 +8,17 @@ export type Project = {
   description: string;
   archived: boolean;
 };
-export type Task = {
+export const priorities = ["Low", "Medium", "High", "Urgent"] as const;
+export type TaskDetails = {
+  priority?: (typeof priorities)[number];
+  labels?: string[];
+  due?: string;
+  subtasks?: { id: string; title: string; done: boolean }[];
+};
+export type Task = TaskDetails & {
+  createdAt?: string;
+  updatedAt?: string;
+  completedAt?: string;
   id: string;
   projectId: string;
   title: string;
@@ -104,12 +114,13 @@ export async function archive(project: Project) {
     throw Error("Project no longer exists.");
 }
 
-function updateTasks(projectId: string, operation: (tasks: Task[]) => void) {
+function updateTasks<T>(projectId: string, operation: (tasks: Task[]) => T) {
   return db.transaction("rw", db.projects, async () => {
     const board = await db.projects.get(projectId);
     if (!board || board.archived) throw Error("Open an active project first.");
-    operation(board.tasks);
+    const result = operation(board.tasks);
     await db.projects.put(board);
+    return result;
   });
 }
 
@@ -126,15 +137,26 @@ export function saveTask(
   title: string,
   description: string,
   task?: Task,
+  details: TaskDetails = {},
 ) {
   return updateTasks(projectId, (tasks) => {
     if (!title.trim()) throw Error("Enter a task title.");
+    const updatedAt = new Date().toISOString();
     if (task) {
       const index = taskIndex(tasks, task);
-      tasks[index] = { ...tasks[index], title: title.trim(), description };
+      tasks[index] = {
+        ...tasks[index],
+        ...details,
+        updatedAt,
+        title: title.trim(),
+        description,
+      };
     } else {
       tasks.push({
         id: crypto.randomUUID(),
+        ...details,
+        createdAt: updatedAt,
+        updatedAt,
         projectId,
         title: title.trim(),
         description,
@@ -144,15 +166,53 @@ export function saveTask(
   });
 }
 
-export function changeStatus(task: Task, status: Status) {
+export function changeStatus(
+  task: Task,
+  status: Status,
+  beforeId?: string | null,
+) {
   return updateTasks(task.projectId, (tasks) => {
-    tasks[taskIndex(tasks, task)].status = status;
+    const index = taskIndex(tasks, task);
+    const item = tasks[index];
+    const now = new Date().toISOString();
+    if (item.status !== status) {
+      item.status = status;
+      if (status === "Done") item.completedAt = now;
+      else delete item.completedAt;
+    }
+    item.updatedAt = now;
+    if (beforeId !== undefined && beforeId !== item.id) {
+      tasks.splice(index, 1);
+      const target = tasks.findIndex((t) => t.id === beforeId);
+      tasks.splice(target < 0 ? tasks.length : target, 0, item);
+    }
+  });
+}
+
+export function toggleSubtask(task: Task, id: string) {
+  return updateTasks(task.projectId, (tasks) => {
+    const current = tasks[taskIndex(tasks, task)];
+    const sub = current.subtasks?.find((s) => s.id === id);
+    if (!sub) throw Error("Subtask no longer exists.");
+    sub.done = !sub.done;
+    current.updatedAt = new Date().toISOString();
   });
 }
 
 export function deleteTask(task: Task) {
   return updateTasks(task.projectId, (tasks) => {
-    tasks.splice(taskIndex(tasks, task), 1);
+    const index = taskIndex(tasks, task);
+    const [removed] = tasks.splice(index, 1);
+    return { removed, index };
+  });
+}
+
+export type Deletion = Awaited<ReturnType<typeof deleteTask>>;
+export function undoDelete({ removed, index }: Deletion) {
+  return updateTasks(removed.projectId, (tasks) => {
+    if (tasks.some((t) => t.id === removed.id))
+      throw Error("Task already exists.");
+    tasks.splice(index, 0, removed);
   });
 }
 
@@ -192,6 +252,29 @@ export function parseBackup(text: string): Dataset {
       !valid(t.title) ||
       typeof t.description !== "string" ||
       !statuses.includes(t.status) ||
+      (t.priority !== undefined && !priorities.includes(t.priority)) ||
+      (t.labels !== undefined &&
+        (!Array.isArray(t.labels) || !t.labels.every(valid))) ||
+      (t.due !== undefined &&
+        (typeof t.due !== "string" ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(t.due) ||
+          !Number.isFinite(Date.parse(t.due)) ||
+          new Date(t.due).toISOString().slice(0, 10) !== t.due)) ||
+      [t.createdAt, t.updatedAt, t.completedAt].some(
+        (d) =>
+          d !== undefined &&
+          (typeof d !== "string" || !Number.isFinite(Date.parse(d))),
+      ) ||
+      (t.subtasks !== undefined &&
+        (!Array.isArray(t.subtasks) ||
+          !t.subtasks.every(
+            (sub: NonNullable<Task["subtasks"]>[number]) =>
+              valid(sub?.id) &&
+              valid(sub.title) &&
+              typeof sub.done === "boolean",
+          ) ||
+          new Set(t.subtasks.map((sub: { id: string }) => sub.id)).size !==
+            t.subtasks.length)) ||
       !projects.has(t.projectId)
     )
       throw Error(
