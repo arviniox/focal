@@ -90,7 +90,7 @@ export async function saveProject(
     )
       throw Error("Project no longer exists.");
   } else
-    await db.projects.add({
+    return db.projects.add({
       name: name.trim(),
       description,
       id: crypto.randomUUID(),

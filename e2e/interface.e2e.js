@@ -34,19 +34,60 @@ test("keyboard and touch navigation, focus and contrast", async ({
   await page.keyboard.type("Orbit");
   await checkLayout(page);
   await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Orbit" })).toBeVisible();
+  await activate(page.locator("header a"));
   await expect(page.locator(".project-link")).toBeVisible();
   await checkLayout(page);
+  const search = page.getByRole("searchbox");
+  await search.fill("Missing");
+  await expect(page.getByText("No matching projects")).toBeVisible();
+  await activate(button("Clear search"));
+  await expect(search).toHaveValue("");
   await activate(page.locator(".project-link"));
-  await activate(button("New task"));
   await page.getByLabel("Task title").fill("Launch");
-  await activate(button("Create task"));
-  await expect(button("New task")).toBeFocused();
+  await activate(button("Add task"));
+  await expect(page.getByLabel("Task title")).toBeFocused();
   await checkLayout(page);
   if (hasTouch) {
     await page.setViewportSize({ width: 320, height: 640 });
     await checkLayout(page);
   }
   const trigger = button("Change status of Launch");
+  await expect(button("List")).toHaveAttribute("aria-pressed", "true");
+  const checkbox = page.getByRole("checkbox", { name: "Launch" });
+  await expect(page.getByLabel("Getting started")).toBeVisible();
+  await activate(button("Start"));
+  await expect(page.locator(".working-label")).toBeVisible();
+  await checkLayout(page);
+  await activate(button("Finish"));
+  await expect(checkbox).toBeChecked();
+  await expect(button("Reopen")).toBeVisible();
+  await expect(page.getByLabel("Getting started")).toHaveCount(0);
+  await checkbox.click();
+  await expect(checkbox).not.toBeChecked();
+  await expect(button("Start")).toBeVisible();
+  await expect(page.getByLabel("Getting started")).toHaveCount(0);
+  await activate(button("Board"));
+  const lane = (name) =>
+    page
+      .locator(".lanes section")
+      .filter({ has: page.locator("h2").filter({ hasText: name }) });
+  await checkLayout(page);
+  if (!hasTouch) {
+    await page.locator("article").dragTo(lane("Done"), { steps: 15 });
+    await expect(lane("Done").locator("article")).toContainText("Launch");
+    await activate(button("Undo"));
+    await expect(lane("To do").locator("article")).toContainText("Launch");
+  }
+  await activate(button("Start"));
+  await expect(lane("In progress").locator("article")).toContainText("Launch");
+  await activate(button("Undo"));
+  await expect(lane("To do").locator("article")).toContainText("Launch");
+  await activate(button("Start"));
+  await activate(button("Finish"));
+  await expect(lane("Done").locator("article")).toContainText("Launch");
+  await activate(button("Reopen"));
+  await expect(lane("To do").locator("article")).toContainText("Launch");
   await activate(trigger);
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
@@ -57,8 +98,12 @@ test("keyboard and touch navigation, focus and contrast", async ({
     await expect(button("In progress")).toBeFocused();
     await page.keyboard.press("Enter");
   }
-  await expect(trigger).toHaveText("In progress");
+  await expect(lane("In progress").locator("article")).toContainText("Launch");
   await expect(trigger).toBeFocused();
+  await page.reload();
+  await expect(button("Board")).toHaveAttribute("aria-pressed", "true");
+  await expect(trigger).toBeVisible();
+  await expect(lane("In progress").locator("article")).toContainText("Launch");
   await activate(button("Manage Launch"));
   await activate(button("Edit task"));
   await page.keyboard.press("Escape");
@@ -82,6 +127,7 @@ test("persistent profile survives browser exit and database upgrade", async ({
       .launchPersistentContext(
         join(info.project.outputDir, "p" + info.workerIndex),
         {
+          ...info.project.use.launchOptions,
           channel: info.project.use.channel,
           baseURL,
         },
@@ -130,11 +176,10 @@ test("persistent profile survives browser exit and database upgrade", async ({
     await page.goto("./#/project/old");
     await page.reload();
     await expect(page.locator(".featured")).toContainText("100%");
-    await page.getByLabel("Change status of Launch").click();
-    await page.getByRole("button", { name: "To do", exact: true }).click();
-    await expect(page.getByLabel("Change status of Launch")).toHaveText(
-      "To do",
-    );
+    await page.getByRole("button", { name: "Reopen" }).click();
+    await expect(
+      page.getByRole("button", { name: "Start", exact: true }),
+    ).toBeVisible();
   } finally {
     await first.close();
   }
@@ -144,9 +189,9 @@ test("persistent profile survives browser exit and database upgrade", async ({
     await page.goto("./#/project/old");
     await expect(page.locator(".project-link")).toHaveCount(0);
     await expect(page.locator("article")).toContainText("Launch");
-    await expect(page.getByLabel("Change status of Launch")).toHaveText(
-      "To do",
-    );
+    await expect(
+      page.getByRole("button", { name: "Start", exact: true }),
+    ).toBeVisible();
   } finally {
     await second.close();
   }

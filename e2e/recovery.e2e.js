@@ -42,7 +42,7 @@ test("failed write retains input for retry, failed read reports an error", async
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(name).toHaveValue("Orbit");
   await button(page, "Create project").click();
-  await expect(page.locator(".project-row")).toHaveCount(1);
+  await expect(page.getByRole("heading", { name: "Orbit" })).toBeVisible();
   const saved = JSON.parse(await download(page));
   const replacement = structuredClone(saved);
   replacement.projects[0].name = "Replacement";
@@ -73,15 +73,13 @@ test("offline workflow, direct link, archive and clean recovery", async ({
   await button(page, "New project").click();
   await page.getByLabel("Project name").fill("Orbit");
   await button(page, "Create project").click();
-  await page.locator(".project-link").click();
+  await expect(page.getByRole("heading", { name: "Orbit" })).toBeVisible();
   for (const title of ["First", "Second"]) {
-    await button(page, "New task").click();
     await page.getByLabel("Task title").fill(title);
-    await button(page, "Create task").click();
+    await page.getByLabel("Task title").press("Enter");
     await expect(page.getByText(title, { exact: true })).toBeVisible();
   }
-  await button(page, "Change status of First").click();
-  await button(page, "Done").click();
+  await page.getByRole("checkbox", { name: "First", exact: true }).click();
   await expect(page.locator(".featured")).toContainText("50%");
   const link = page.url();
   await page.close();
@@ -103,6 +101,7 @@ test("offline workflow, direct link, archive and clean recovery", async ({
   await button(page, "New project").click();
   await page.getByLabel("Project name").fill("History");
   await button(page, "Create project").click();
+  await page.locator("header a").click();
   await button(page, "Manage History").click();
   await button(page, "Archive").click();
   await expect(page.locator(".project-link")).toHaveCount(1);
@@ -156,8 +155,7 @@ test("50 projects and 2000 tasks", async ({ page }, info) => {
   await page.locator(".project-link").first().click();
   await expect(page.locator("article:visible")).toHaveCount(40);
   const board = Date.now();
-  await button(page, "Change status of Task 0").click();
-  await button(page, "Done").click();
+  await page.getByRole("checkbox", { name: "Task 0", exact: true }).click();
   await expect(page.locator(".featured")).toContainText("3%");
   const changed = Date.now();
   const result = JSON.parse(await download(page));

@@ -11,7 +11,18 @@ export default defineConfig({
       name: "chrome",
       use: { ...devices["Desktop Chrome"], channel: "chrome" },
     },
-    { name: "firefox", use: devices["Desktop Firefox"] },
+    {
+      name: "firefox",
+      use: {
+        ...devices["Desktop Firefox"],
+        launchOptions: {
+          firefoxUserPrefs: {
+            "network.proxy.no_proxies_on": "localhost,127.0.0.1",
+            "network.proxy.allow_hijacking_localhost": false,
+          },
+        },
+      },
+    },
     { name: "webkit", use: devices["Desktop Safari"] },
     {
       name: "android",

@@ -13,12 +13,12 @@
 
 </div>
 
-[![A focal board showing a website project at 50% completion, with four open tasks across three columns](docs/board.png)](https://arviniox.github.io/focal/)
+[![A focal board showing a website project at 50% completion, with three open tasks across three columns](docs/board.png)](https://arviniox.github.io/focal/)
 
 ## Quick start
 
 1. [Open focal](https://arviniox.github.io/focal/) and choose **New project**. Give it a name and an optional description.
-2. Open the project and add your first task. Use its status menu to move it from **To do** to **In progress** or **Done**.
+2. The new project opens automatically. Type a task title and press **Enter** or choose **Add task**. Check a task in **List** to finish it, or uncheck it to return it to **To do**. Use **Start**, **Finish**, or **Reopen** in either view. The **…** menu in **List** lets you return work to **To do** or resume a finished task. In **Board**, drag cards between columns on desktop or use **Move** on any device. Select **Undo** within 10 seconds to reverse the last board move.
 3. Return to **Projects** to see open tasks and completion across your workspace. Search by project name or archive finished work from its menu.
 
 Every task counts equally toward progress. Reopening a task updates the percentage immediately. You decide when to archive the project and can restore it later with all its tasks.
@@ -26,7 +26,7 @@ Every task counts equally toward progress. Reopening a task updates the percenta
 <details>
 <summary>Preview the project dashboard</summary>
 
-![The Projects view with five sample projects, open task counts and a progress chart](docs/overview.png)
+![The Projects view with three sample projects, open task counts and a progress chart](docs/overview.png)
 
 </details>
 

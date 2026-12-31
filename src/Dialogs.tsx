@@ -14,7 +14,7 @@ import {
 
 export type Action =
   | { kind: "project"; project?: Project }
-  | { kind: "task"; project: Project; task?: Task; onCreated?: () => void }
+  | { kind: "task"; project: Project; task: Task }
   | { kind: "delete"; task: Task }
   | { kind: "backup" };
 
@@ -74,8 +74,11 @@ export function Dialog({
   }
   async function save() {
     switch (action.kind) {
-      case "project":
-        return saveProject(name, description.trim(), action.project);
+      case "project": {
+        const id = await saveProject(name, description.trim(), action.project);
+        if (id) location.hash = "/project/" + encodeURIComponent(id);
+        return;
+      }
       case "task":
         await saveTask(
           action.project.id,
@@ -83,7 +86,6 @@ export function Dialog({
           description.trim(),
           action.task,
         );
-        action.onCreated?.();
         return;
       case "delete":
         return deleteTask(action.task);
@@ -166,13 +168,14 @@ export function Dialog({
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={
-              project ? "e.g. Studio website" : "e.g. Add cursor pagination"
+              project ? "e.g. Studio website" : "e.g. Write the homepage"
             }
           />
         </label>
-        <label>
-          Description <span>Optional</span>
+        <details open={!!item}>
+          <summary>Description (optional)</summary>
           <textarea
+            aria-label="Description"
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -182,7 +185,7 @@ export function Dialog({
                 : "Add details about this task…"
             }
           />
-        </label>
+        </details>
       </>
     );
   }
@@ -210,7 +213,7 @@ export function Dialog({
               <h2 id="dialog-title">{title}</h2>
               {action.kind === "task" && (
                 <small>
-                  {action.project.name} · {action.task?.status ?? "To do"}
+                  {action.project.name} · {action.task.status}
                 </small>
               )}
             </div>
