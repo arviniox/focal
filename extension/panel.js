@@ -12,20 +12,21 @@ function failed() {
     "Check your connection and site access, then try again. Your saved projects stay in this browser.";
   retry.hidden = false;
 }
-const timer = window.setTimeout(failed, 15000);
-window.addEventListener("message", (event) => {
-  if (
-    event.source !== frame.contentWindow ||
-    event.origin !== "https://arviniox.github.io" ||
-    event.data !== "focal:ready"
-  )
-    return;
-  window.clearTimeout(timer);
-  statusBox.hidden = true;
+if (navigator.onLine) {
+  // A content script may be unavailable even when the app loads normally.
+  // Keep the frame rendered and let the browser show its own network errors.
+  const timer = window.setTimeout(failed, 15000);
+  frame.addEventListener(
+    "load",
+    () => {
+      window.clearTimeout(timer);
+      statusBox.hidden = true;
+    },
+    { once: true },
+  );
+  frame.src = "https://arviniox.github.io/focal/?panel=1";
   frame.hidden = false;
-});
-if (navigator.onLine) frame.src = "https://arviniox.github.io/focal/?panel=1";
-else failed();
+} else failed();
 for (const button of document.querySelectorAll("button")) {
   button.addEventListener("click", () => location.reload());
 }

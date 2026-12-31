@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Focal — Project & Task Manager",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "minimum_chrome_version": "123",
   "description": "Track project progress and manage Focal tasks alongside your current page.",
   "icons": {
@@ -34,8 +34,7 @@
     {
       "matches": ["https://arviniox.github.io/focal/?panel=1*"],
       "all_frames": true,
-      "css": ["compact.css"],
-      "js": ["ready.js"]
+      "css": ["compact.css"]
     }
   ]
 }

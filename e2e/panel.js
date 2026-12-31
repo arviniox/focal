@@ -31,6 +31,7 @@ try {
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto(new URL("index.html", worker.url()).href);
   const panel = page.frameLocator("iframe");
+  await expect(page.locator("section[role=status]")).toBeHidden();
   const project = panel.getByRole("link", { name: /Portfolio redesign/ });
   await expect(project.locator(".percent")).toHaveText("0%");
   await expect(panel.locator(".gauge")).toBeVisible();
@@ -61,6 +62,7 @@ try {
   await expect(
     page.getByRole("heading", { name: "You're offline" }),
   ).toBeVisible();
+  await expect(page.locator("body")).not.toHaveCSS("color", "rgb(0, 0, 0)");
   await ctx.setOffline(false);
   await page.getByRole("button", { name: "Retry" }).click();
   await expect(project.locator(".percent")).toHaveText("100%");

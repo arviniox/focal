@@ -32,7 +32,7 @@ Every task counts equally toward progress. Reopening a task updates the percenta
 
 ## Chrome side panel
 
-[Download the extension ZIP](https://github.com/arviniox/focal/releases/download/v1.2.0/focal-extension-1.2.0.zip) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
+[Download the extension ZIP](https://github.com/arviniox/focal/releases/download/v1.2.1/focal-extension-1.2.1.zip) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
 
 Extract the ZIP to a permanent folder or use the extension directory in this repository.
 
