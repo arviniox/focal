@@ -6,6 +6,7 @@
 
 - Show the embedded app even if Chrome does not inject a content script. This fixes a false loading error that could hide an available workspace.
 - Keep loading and offline messages readable in dark mode.
+- Change the List and Board button backgrounds immediately to maintain contrast while switching views.
 - Check the loading indicator and offline text contrast in the panel smoke test.
 
 ## Update an unpacked installation

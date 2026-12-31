@@ -684,6 +684,7 @@ dialog input::file-selector-button {
   border-radius: 13px;
 }
 .switcher button {
+  transition: none;
   min-height: 36px;
   padding: 0 14px;
 }
