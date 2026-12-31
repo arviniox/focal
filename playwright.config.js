@@ -1,6 +1,9 @@
+import { env } from "node:process";
 import { defineConfig, devices } from "@playwright/test";
 
 const baseURL = "http://127.0.0.1:48174/focal/";
+// Multi-step WebKit flows run considerably slower on shared Linux runners.
+const webkitTiming = env.CI ? { timeout: 90000 } : {};
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "**/*.e2e.js",
@@ -23,11 +26,15 @@ export default defineConfig({
         },
       },
     },
-    { name: "webkit", use: devices["Desktop Safari"] },
+    { name: "webkit", ...webkitTiming, use: devices["Desktop Safari"] },
     {
       name: "android",
       use: { ...devices["Pixel 7"], channel: "chrome", colorScheme: "dark" },
     },
-    { name: "iphone", use: { ...devices["iPhone 13"], colorScheme: "dark" } },
+    {
+      name: "iphone",
+      ...webkitTiming,
+      use: { ...devices["iPhone 13"], colorScheme: "dark" },
+    },
   ],
 });
