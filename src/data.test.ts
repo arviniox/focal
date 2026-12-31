@@ -4,6 +4,8 @@ import {
   archive,
   changeStatus,
   deleteTask,
+  deleteProject,
+  restoreProject,
   parseBackup,
   progress,
   readAll,
@@ -165,4 +167,24 @@ it("keeps details and completion times across backup and clears completion on re
       ),
     ).toThrow();
   }
+});
+
+it("refuses stale project deletes and restores complete archived projects without overwriting", async () => {
+  const id = (await saveProject("Studio", "Notes"))!;
+  const stale = (await readAll()).projects[0];
+  await saveTask(id, "Draft", "Details", undefined, {
+    labels: ["Design"],
+    subtasks: [{ id: "s1", done: true, title: "Logo" }],
+  });
+  await expect(deleteProject({ ...stale, tasks: [] })).rejects.toThrow();
+  await archive(stale);
+  const original = await readAll();
+  const removed = await deleteProject({
+    ...original.projects[0],
+    tasks: original.tasks,
+  });
+  expect(await readAll()).toEqual({ projects: [], tasks: [] });
+  await restoreProject(removed);
+  await expect(restoreProject(removed)).rejects.toThrow();
+  expect(await readAll()).toEqual(original);
 });

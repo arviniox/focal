@@ -59,6 +59,8 @@ import {
 import {
   archive,
   undoDelete,
+  restoreProject,
+  type BoardRecord,
   type Deletion,
   changeStatus,
   toggleSubtask,
@@ -278,6 +280,98 @@ function Guide({ data }: { data: Dataset }) {
 }
 
 type ViewProps = { open: Open; write: Write; guide: ReactNode };
+function ProjectMenu({
+  project,
+  tasks,
+  open,
+  write,
+  inside = false,
+}: {
+  project: Project;
+  tasks: Task[];
+  open: Open;
+  write: Write;
+  inside?: boolean;
+}) {
+  function canLeave() {
+    return (
+      !document.querySelector(".task-entry[data-dirty]") ||
+      confirm("Discard the unsaved task draft?")
+    );
+  }
+  return (
+    <Menu label={inside ? "Project options" : "Manage " + project.name}>
+      <button onClick={() => open({ kind: "project", project })}>
+        <Pencil />
+        Edit project
+      </button>
+      <button
+        onClick={() => {
+          if (canLeave())
+            write(async () => {
+              await archive(project);
+              if (inside) {
+                document
+                  .querySelector(".task-entry")
+                  ?.removeAttribute("data-dirty");
+                location.hash = "/";
+              }
+            });
+        }}
+      >
+        {project.archived ? (
+          <>
+            <ArchiveRestore />
+            Restore
+          </>
+        ) : (
+          <>
+            <Archive />
+            Archive
+          </>
+        )}
+      </button>
+      <button
+        className="delete-link"
+        onClick={() => {
+          if (canLeave())
+            open({ kind: "deleteProject", board: { ...project, tasks } });
+        }}
+      >
+        <Trash2 />
+        Delete project
+      </button>
+    </Menu>
+  );
+}
+
+function useDeletions<T>() {
+  const [entries, setEntries] = useState<{ item: T; expires: number }[]>([]);
+  const earliest = entries[0]?.expires;
+  useEffect(() => {
+    if (earliest === undefined) return;
+    const timer = window.setTimeout(
+      () =>
+        setEntries((list) =>
+          list.filter(
+            (entry) => entry.expires > Math.max(earliest, Date.now()),
+          ),
+        ),
+      Math.max(0, earliest - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [earliest]);
+  const latest = entries.at(-1);
+  function add(item: T) {
+    const expires = Date.now() + 15000;
+    setEntries((list) => [...list, { item, expires }]);
+  }
+  function dismiss() {
+    setEntries((list) => list.filter((entry) => entry !== latest));
+  }
+  return { item: latest?.item, add, dismiss };
+}
+
 function Overview({
   guide,
   data,
@@ -395,27 +489,12 @@ function Overview({
                           <ChevronRight className="text-[var(--mint)]" />
                         </a>
                       )}
-                      <Menu label={"Manage " + project.name}>
-                        <button
-                          onClick={() => open({ kind: "project", project })}
-                        >
-                          <Pencil />
-                          Edit project
-                        </button>
-                        <button onClick={() => write(() => archive(project))}>
-                          {archived ? (
-                            <>
-                              <ArchiveRestore />
-                              Restore
-                            </>
-                          ) : (
-                            <>
-                              <Archive />
-                              Archive
-                            </>
-                          )}
-                        </button>
-                      </Menu>
+                      <ProjectMenu
+                        project={project}
+                        tasks={groups.get(project.id)!}
+                        open={open}
+                        write={write}
+                      />
                     </div>
                   );
                 })}
@@ -627,17 +706,13 @@ function Board({
   const movedTask = useRef<string | null>(null);
   const [dragging, setDragging] = useState<Task>();
   const [target, setTarget] = useState<Status>();
-  const [deleted, setDeleted] = useState<Deletion>();
-  useEffect(() => {
-    if (!deleted) return;
-    const timer = setTimeout(() => setDeleted(undefined), 10000);
-    return () => clearTimeout(timer);
-  }, [deleted]);
+  const deletions = useDeletions<Deletion>();
+  const deleted = deletions.item;
   function restore() {
     if (!deleted) return;
     write(async () => {
       await undoDelete(deleted);
-      setDeleted(undefined);
+      deletions.dismiss();
       setFilters(emptyFilters);
       setCurrent(deleted.removed.status);
       setExpanded(true);
@@ -676,7 +751,7 @@ function Board({
       return;
     write(async () => {
       await changeStatus(task, next, before);
-      setDeleted(undefined);
+
       setLastMove(
         board && !undo
           ? {
@@ -702,7 +777,12 @@ function Board({
     const target = e.target as HTMLElement;
     if (target.closest("textarea,input,select,[contenteditable]")) return;
     if (e.ctrlKey || e.metaKey) {
-      if (deleted && !e.shiftKey && e.key.toLowerCase() === "z") {
+      if (
+        deleted &&
+        !(board && recent) &&
+        !e.shiftKey &&
+        e.key.toLowerCase() === "z"
+      ) {
         e.preventDefault();
         restore();
         return;
@@ -897,7 +977,7 @@ function Board({
                   task,
                   onDeleted: (d) => {
                     setLastMove(undefined);
-                    setDeleted(d);
+                    deletions.add(d);
                   },
                 })
               }
@@ -932,7 +1012,14 @@ function Board({
           <ArrowLeft />
         </a>
         <SymbolIcon id={project.id} />
-        <h1>{project.name}</h1>
+        <h1 title={project.name}>{project.name}</h1>
+        <ProjectMenu
+          inside
+          project={project}
+          tasks={tasks}
+          open={open}
+          write={write}
+        />
         <div className="switcher" role="group" aria-label="Task view">
           {["List", "Board"].map((view) => (
             <button
@@ -951,7 +1038,10 @@ function Board({
       </header>
       <main>
         {project.description && (
-          <p className="description">{project.description}</p>
+          <details className="description">
+            <summary>Project details</summary>
+            <p>{project.description}</p>
+          </details>
         )}
         {guide}
         {!!tasks.length && <Summary tasks={tasks} />}
@@ -983,7 +1073,7 @@ function Board({
             }}
           />
         </div>{" "}
-        {deleted && (
+        {deleted && !(board && recent) && (
           <div className="move-notice">
             <span role="status">
               <strong>{deleted.removed.title}</strong> deleted
@@ -994,7 +1084,7 @@ function Board({
             </button>
             <button
               aria-label="Dismiss notification"
-              onClick={() => setDeleted(undefined)}
+              onClick={deletions.dismiss}
             >
               <X />
             </button>
@@ -1180,6 +1270,8 @@ function RecentProjects({
   ) : null;
 }
 function App() {
+  const removed = useDeletions<BoardRecord>();
+  const deletedProject = removed.item;
   const [theme, setTheme] = useState(() => {
     const saved = preference("theme");
     if (saved === "dark" || saved === "light") return saved;
@@ -1226,6 +1318,38 @@ function App() {
       window.removeEventListener("hashchange", navigate);
     };
   }, []);
+  async function recover() {
+    if (!deletedProject) return;
+    try {
+      await restoreProject(deletedProject);
+      removed.dismiss();
+      setError("");
+    } catch {
+      setError(
+        "Could not restore this project. Check storage or conflicting records.",
+      );
+    }
+  }
+  const keyRecover = useEffectEvent(recover);
+  useEffect(() => {
+    if (!deletedProject) return;
+    function onUndo(e: KeyboardEvent) {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        !e.shiftKey &&
+        e.key.toLowerCase() === "z" &&
+        !document.querySelector("dialog[open],.project-header") &&
+        !(e.target as HTMLElement).closest(
+          "input,textarea,select,[contenteditable]",
+        )
+      ) {
+        e.preventDefault();
+        void keyRecover();
+      }
+    }
+    document.addEventListener("keydown", onUndo);
+    return () => document.removeEventListener("keydown", onUndo);
+  }, [deletedProject]);
   const data = useLiveQuery(async () => {
     try {
       return await readAll();
@@ -1340,7 +1464,33 @@ function App() {
           />
         )}
       </div>
-      {action && <Dialog action={action} close={() => setAction(undefined)} />}
+      {!project && deletedProject && (
+        <div className="move-notice">
+          <span role="status">
+            Project <strong>{deletedProject.name}</strong> deleted
+          </span>
+          <button onClick={recover}>
+            <Undo2 />
+            Undo
+          </button>
+          <button aria-label="Dismiss notification" onClick={removed.dismiss}>
+            <X />
+          </button>
+        </div>
+      )}
+      {action && (
+        <Dialog
+          action={action}
+          onRemoved={(board) => {
+            document
+              .querySelector(".task-entry")
+              ?.removeAttribute("data-dirty");
+            removed.add(board);
+            if (!board.archived) location.hash = "/";
+          }}
+          close={() => setAction(undefined)}
+        />
+      )}
     </div>
   );
 }

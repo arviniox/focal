@@ -151,9 +151,14 @@ export function TaskMeta({
               {t.priority}
             </span>
           )}
-          {t.labels?.map((l, i) => (
+          {t.labels?.slice(0, 3).map((l, i) => (
             <span key={i}>{l}</span>
           ))}
+          {t.labels && t.labels.length > 3 && (
+            <span title={t.labels.slice(3).join(", ")}>
+              +{t.labels.length - 3}
+            </span>
+          )}
           {due && (
             <time dateTime={t.due} className={late ? "late" : ""}>
               <CalendarDays />

@@ -4,6 +4,8 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { DatabaseBackup, FolderPlus, ListPlus, Trash2, X } from "lucide-react";
 import {
   deleteTask,
+  deleteProject,
+  type BoardRecord,
   type Deletion,
   parseBackup,
   readAll,
@@ -19,13 +21,16 @@ export type Action =
   | { kind: "project"; project?: Project }
   | { kind: "task"; project: Project; task: Task }
   | { kind: "delete"; task: Task; onDeleted: (d: Deletion) => void }
+  | { kind: "deleteProject"; board: BoardRecord }
   | { kind: "backup" };
 
 export function Dialog({
   action,
+  onRemoved,
   close,
 }: {
   action: Action;
+  onRemoved: (board: BoardRecord) => void;
   close: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -62,6 +67,7 @@ export function Dialog({
     project: FolderPlus,
     task: ListPlus,
     delete: Trash2,
+    deleteProject: Trash2,
     backup: DatabaseBackup,
   }[action.kind];
   async function run(operation: () => Promise<void>, finish = true) {
@@ -98,6 +104,9 @@ export function Dialog({
           readDetails(new FormData(ref.current!.querySelector("form")!)),
         );
         return;
+      case "deleteProject":
+        onRemoved(await deleteProject(action.board));
+        return;
       case "delete":
         action.onDeleted(await deleteTask(action.task));
         return;
@@ -121,7 +130,25 @@ export function Dialog({
       }
     }
   }
-  if (action.kind === "delete") {
+  const deleting = action.kind === "delete" || action.kind === "deleteProject";
+  if (action.kind === "deleteProject") {
+    const { name, tasks } = action.board;
+    title = "Delete project?";
+    submit = "Delete project";
+    fields = (
+      <>
+        <p>
+          Hold for 3 seconds to delete <strong>“{name}”</strong> and{" "}
+          {tasks.length} {tasks.length === 1 ? "task" : "tasks"}, including all
+          subtasks.
+        </p>
+        <p>
+          You can undo for 15 seconds on this page. After that, deletion is
+          permanent.
+        </p>
+      </>
+    );
+  } else if (action.kind === "delete") {
     title = "Delete task?";
     submit = "Delete task";
     fields = (
@@ -238,7 +265,7 @@ export function Dialog({
         }}
         onSubmit={(e) => {
           e.preventDefault();
-          if (!busy && action.kind !== "delete") void run(save);
+          if (!busy && !deleting) void run(save);
         }}
       >
         <fieldset disabled={busy}>
@@ -269,7 +296,7 @@ export function Dialog({
             <button className="outline-btn" type="button" onClick={dismiss}>
               Cancel
             </button>
-            {action.kind === "delete" ? (
+            {deleting ? (
               <HoldDelete remove={() => void run(save)} />
             ) : (
               <button

@@ -27,7 +27,7 @@ export type Task = TaskDetails & {
 };
 export type Dataset = { projects: Project[]; tasks: Task[] };
 
-type BoardRecord = Project & { tasks: Task[] };
+export type BoardRecord = Project & { tasks: Task[] };
 const db = new Dexie("focal") as Dexie & {
   projects: Table<BoardRecord, string>;
 };
@@ -196,6 +196,35 @@ export function toggleSubtask(task: Task, id: string) {
     if (!sub) throw Error("Subtask no longer exists.");
     sub.done = !sub.done;
     current.updatedAt = new Date().toISOString();
+  });
+}
+
+export function deleteProject(snapshot: BoardRecord) {
+  return db.transaction("rw", db.projects, async () => {
+    const current = await db.projects.get(snapshot.id);
+    if (
+      !current ||
+      current.name !== snapshot.name ||
+      current.archived !== snapshot.archived ||
+      current.description !== snapshot.description ||
+      JSON.stringify(current.tasks) !== JSON.stringify(snapshot.tasks)
+    )
+      throw Error(
+        "Project changed. Close this dialog and review it before deleting.",
+      );
+    await db.projects.delete(current.id);
+    return current;
+  });
+}
+export function restoreProject(board: BoardRecord) {
+  return db.transaction("rw", db.projects, async () => {
+    const ids = new Set(board.tasks.map((t) => t.id));
+    const all = await db.projects.toArray();
+    if (
+      all.some((p) => p.id === board.id || p.tasks.some((t) => ids.has(t.id)))
+    )
+      throw Error("Restoring would duplicate a project or task.");
+    await db.projects.add(board);
   });
 }
 

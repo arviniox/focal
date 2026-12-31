@@ -149,7 +149,7 @@ test("theme persistence, draft protection and pointer hold", async ({
   await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
   await expect(page.locator("main")).toHaveCSS(
     "background-color",
-    "rgb(27, 33, 34)",
+    "rgb(32, 33, 38)",
   );
   await toggle("light");
   await page.emulateMedia({ colorScheme: "dark" });
@@ -189,4 +189,32 @@ test("theme persistence, draft protection and pointer hold", async ({
   await page.mouse.up();
   await click("Undo");
   await expect(page.locator("article")).toContainText("Draft");
+});
+
+test("project deletion requires a full hold and undo recovers tasks", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const click = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await click("New project");
+  await page.getByLabel("Project name").fill("Studio");
+  await click("Create project");
+  await page.getByLabel("Task title").fill("Review");
+  await click("Add task");
+  await expect(page.locator("article")).toContainText("Review");
+  await click("Project options");
+  await click("Delete project");
+  await expect(page.getByRole("dialog")).toContainText("1 task");
+  const hold = page.locator(".hold-delete");
+  await hold.click();
+  await expect(page.locator("article")).toHaveCount(1);
+  await hold.focus();
+  await page.keyboard.down("Space");
+  await expect(hold).toHaveCount(0, { timeout: 6000 });
+  await page.keyboard.up("Space");
+  await expect(page.locator(".project-link")).toHaveCount(0);
+  await click("Undo");
+  await page.locator(".project-link").click();
+  await expect(page.locator("article")).toContainText("Review");
 });

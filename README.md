@@ -16,9 +16,15 @@
 <a href="https://arviniox.github.io/focal/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/board-dark.png">
-    <img src="docs/board.png" alt="Focal 1.3.0 showing a Studio launch board with six tasks and a subtask checklist">
+    <img src="docs/board.png" alt="Focal 1.3.1 showing a Studio launch board with six tasks and a subtask checklist">
   </picture>
 </a>
+
+## What's new in [1.3.1](docs/RELEASE.md)
+
+- Manage a project from its header, including editing, archiving and deleting it with a 15-second undo window.
+- See more cards on smaller screens with a slimmer progress bar, collapsible project details and a compact **+** button.
+- Switch to a charcoal dark theme with softer accents and lighter shadows.
 
 ## Quick start
 
@@ -29,15 +35,19 @@
 
 Each task counts equally. If you finish two of four tasks, the project shows 50% completion. Reopening one drops it to 25%.
 
-### Task details in 1.3.0
+### Task details
 
-Select **New task** to expand the composer. Click a card or choose **Edit task** to open the editor. Pick a priority, set a due date, enter comma-separated labels and add checklist items. Check subtasks directly on the card. Only parent tasks count toward project progress. The editor shows recorded creation, update and completion times. Older tasks have no creation timestamp.
+Select **New task** (or **+** on mobile) to expand the composer. Click a card or choose **Edit task** to open the editor. Pick a priority, set a due date, enter comma-separated labels and add checklist items. Check subtasks directly on the card. Only parent tasks count toward project progress. The editor shows recorded creation, update and completion times. Older tasks have no creation timestamp.
 
 Press **N** for a new task, **/** to search, **Esc** to close a form, **Ctrl+Enter** to save or **Ctrl+Z** to undo a recent board move outside text fields.
 
 Search titles, descriptions, labels and subtasks. Combine filters for priority, label, status and overdue tasks. Sort by priority, due date, last update or title. Remove the sort chip to return to manual ordering. The progress bar always covers the whole project. Drag cards within a board column or choose **Move up** or **Move down** from the card menu. The saved order also applies in List.
 
-To delete a task, open its menu and choose **Delete task**. Hold the red button for three seconds using a pointer, Space or Enter. Release early to cancel. **Undo** restores the last deletion for ten seconds while you stay in the project.
+To delete a task, open its menu and choose **Delete task**. Hold the red button for three seconds using a pointer, Space or Enter. Release early to cancel. **Undo** restores deleted tasks in reverse order for 15 seconds each while you stay in the project.
+
+### Deleting a project
+
+Choose **Delete project** from the project menu on Projects, Archive or the project header. Check the name and task count, then hold the red button for three seconds. This removes the project and all of its tasks and subtasks from local storage. Use **Undo** or **Ctrl+Z** within 15 seconds on the project list. Reloading or closing the page clears undo history. Use **Archive** to keep a project for later.
 
 ### Appearance and navigation
 
@@ -63,7 +73,7 @@ Both views show the same tasks. Focal remembers your last view across projects i
 
 The side panel opens the published Focal site alongside your current tab. The panel and website share projects in the same Chrome profile. Both need an internet connection to start.
 
-[Download the v1.3.0 ZIP](https://github.com/arviniox/focal/releases/download/v1.3.0/focal-extension-1.3.0.zip) · [Release notes](docs/RELEASE.md) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
+[Download the v1.3.1 ZIP](https://github.com/arviniox/focal/releases/download/v1.3.1/focal-extension-1.3.1.zip) · [Release notes](docs/RELEASE.md) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
 
 ### Install in desktop Chrome 123 or later
 
