@@ -6,7 +6,7 @@
 
 **A personal project tracker that keeps your work in your browser.**
 
-[Open focal](https://arviniox.github.io/focal/) · [Quick start](#quick-start) · [Backup and restore](#local-data-and-recovery) · [Report an issue](https://github.com/arviniox/focal/issues/new/choose)
+[Open focal](https://arviniox.github.io/focal/) · [Quick start](#quick-start) · [Chrome side panel](#chrome-side-panel) · [Backup and restore](#local-data-and-recovery) · [Report an issue](https://github.com/arviniox/focal/issues/new/choose)
 
 [![Release checks](https://github.com/arviniox/focal/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/arviniox/focal/actions/workflows/checks.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-007961)](LICENSE)
@@ -18,10 +18,18 @@
 ## Quick start
 
 1. [Open focal](https://arviniox.github.io/focal/) and choose **New project**. Give it a name and an optional description.
-2. The new project opens automatically. Type a task title and press **Enter** or choose **Add task**. Check a task in **List** to finish it, or uncheck it to return it to **To do**. Use **Start**, **Finish**, or **Reopen** in either view. The **…** menu in **List** lets you return work to **To do** or resume a finished task. In **Board**, drag cards between columns on desktop or use **Move** on any device. Select **Undo** within 10 seconds to reverse the last board move.
-3. Return to **Projects** to see open tasks and completion across your workspace. Search by project name or archive finished work from its menu.
+2. The project opens automatically. Type a task title and press **Enter** or choose **Add task**.
+3. Select **Start** to move a task to **In progress**, then **Finish** to mark it **Done**. **Reopen** returns it to **To do**.
+4. Return to **Projects** to see open tasks and progress across your workspace. Search by project name or archive a finished project from its menu. You can restore it later with all its tasks.
 
-Every task counts equally toward progress. Reopening a task updates the percentage immediately. You decide when to archive the project and can restore it later with all its tasks.
+Each task counts equally. If you finish two of four tasks, the project shows 50% completion. Reopening one drops it to 25%.
+
+### List and Board
+
+Both views show the same tasks. Focal remembers your last view across projects in this browser.
+
+- **List** — Check a task to finish it or uncheck it to return it to **To do**. Open **…** to send an in-progress task back to **To do** or choose **Resume work** on a finished task.
+- **Board** — Drag cards between columns on desktop or use **Move** on any device. On narrow screens, select a status tab to see its tasks. Choose **Undo** within 10 seconds to reverse the last board move.
 
 <details>
 <summary>Preview the project dashboard</summary>
@@ -32,15 +40,22 @@ Every task counts equally toward progress. Reopening a task updates the percenta
 
 ## Chrome side panel
 
-[Download the extension ZIP](https://github.com/arviniox/focal/releases/download/v1.2.1/focal-extension-1.2.1.zip) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
+The side panel opens the published Focal site alongside your current tab. The panel and website share projects in the same Chrome profile. Both need an internet connection to start.
 
-Extract the ZIP to a permanent folder or use the extension directory in this repository.
+[Download the v1.2.1 ZIP](https://github.com/arviniox/focal/releases/download/v1.2.1/focal-extension-1.2.1.zip) · [Release notes](docs/RELEASE.md) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
 
-In desktop Chrome 123 or later, visit `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the [extension](extension/) folder. No build is needed. Pin Focal and click its toolbar icon to open the projects list. **Reload** returns to projects and discards unsaved form entries.
+### Install in desktop Chrome 123 or later
 
-If loading fails, reconnect and choose **Retry**. The panel loads the published Focal site and needs internet access to start. It uses the same local projects as [Focal](https://arviniox.github.io/focal/) in that browser profile. Allow access to `https://arviniox.github.io` so Chrome can share the site's storage with the embedded app. The extension requests no tab or browsing history access. Local development data stays separate.
+1. Extract the ZIP to a permanent folder. If you cloned this repository, you can use the [extension](extension/) folder directly without a build.
+2. Open `chrome://extensions`, enable **Developer mode** and choose **Load unpacked**. Select the folder containing `manifest.json`.
+3. Allow access to `https://arviniox.github.io` so the panel can share the site's storage. Focal requests no tab or browsing history access.
+4. Pin Focal and click its toolbar icon to open **Projects**.
 
-Run `npm run test:panel` after `npx playwright install chromium` for a live smoke test with a fresh temporary profile. It checks the toolbar setting, opens the panel document at narrow widths, and verifies changes in both directions. Set `PANEL_BROWSER=msedge` to use installed Edge instead.
+If the panel fails to load, check your connection and site access, then choose **Retry**. The panel's **Reload** button returns to **Projects** and discards unsaved form entries.
+
+### Update an existing installation
+
+Extract the new ZIP over the files in the folder you originally loaded, or update your checkout. In `chrome://extensions`, click **Reload** on the Focal card and reopen the panel.
 
 ## Local data and recovery
 
@@ -69,6 +84,8 @@ npm run test:e2e
 ```
 
 Use `npm run format` to apply formatting. The build runs strict TypeScript checks and bundles the app. Browser tests serve the built files on 127.0.0.1 port 48174 and use isolated profiles.
+
+For a live side panel smoke test, run `npx playwright install chromium` followed by `npm run test:panel`. The test uses a temporary profile to check the toolbar setting, narrow layouts, offline recovery and updates in both directions between the panel and the published site. It also captures a dark mode screenshot. Set `PANEL_BROWSER=msedge` to use installed Edge instead.
 
 ## Architecture
 
