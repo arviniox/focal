@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy policy · Focal</title>
+    <link rel="icon" href="focal.svg" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        font:
+          17px/1.6 system-ui,
+          sans-serif;
+        background: light-dark(#f4f7f6, #141c1a);
+        color: light-dark(#152b25, #ebf6f2);
+      }
+      main {
+        max-width: 680px;
+        margin: auto;
+        padding: clamp(18px, 5vw, 60px) 18px 80px;
+      }
+      a {
+        color: light-dark(#006452, #86eac7);
+        text-underline-offset: 3px;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 26px;
+        letter-spacing: -1px;
+        font-weight: 800;
+        text-decoration: none;
+      }
+      h1 {
+        font-size: clamp(34px, 6vw, 52px);
+        line-height: 1.1;
+        letter-spacing: -0.045em;
+        margin-bottom: 8px;
+      }
+      h2 {
+        font-size: 21px;
+        margin: 32px 0 6px;
+      }
+      p {
+        margin: 8px 0 16px;
+      }
+      .lead {
+        border-left: 4px solid #22ae86;
+        padding-left: 18px;
+        margin-top: 32px;
+        font-size: 19px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a class="brand" href="./"
+        ><img src="focal.svg" alt="" width="32" height="32" />focal.</a
+      >
+      <h1>Privacy policy</h1>
+      <small>Focal web app and Chrome extension · December 31, 2026</small>
+      <p class="lead">
+        Your projects and tasks stay in this browser profile. Focal has no
+        account, cloud sync, advertising or analytics.
+      </p>
+      <h2>What Focal saves</h2>
+      <p>
+        The app stores project and task names, descriptions, IDs, archive flags
+        and task status in IndexedDB on arviniox.github.io. It uses local
+        storage to remember your preferred view and guide settings. It uses
+        these records to show and manage your work and calculate progress.
+      </p>
+      <h2>How the side panel works</h2>
+      <p>
+        The sidePanel permission lets Focal open alongside a page. Site access
+        to arviniox.github.io lets the embedded Focal app use the same storage
+        as the website. The extension applies compact styles to the panel and
+        checks when the app is ready. The readiness signal contains no project
+        details. Focal does not read your other tabs or browsing history.
+      </p>
+      <h2>Network requests and sharing</h2>
+      <p>
+        Opening the app, panel or this policy loads files from GitHub Pages. The
+        host receives normal web requests, including your IP address and browser
+        information.
+        <a
+          href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection"
+          >GitHub logs IP addresses for security</a
+        >. See the
+        <a
+          href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement"
+          >GitHub Privacy Statement</a
+        >.
+      </p>
+      <p>
+        Focal does not send your project content or backup files to a server,
+        sell user data, or share it for advertising. Backup imports are read
+        locally.
+      </p>
+      <h2>Retention and removal</h2>
+      <p>
+        Local records remain until replaced, removed or cleared by the browser.
+        Uninstalling the extension leaves the website's records intact. To
+        remove all records, clear site data for arviniox.github.io. This also
+        affects other apps on that origin. Export a backup first if you want to
+        keep your work.
+      </p>
+      <p>
+        Exported JSON files contain readable project data, including archived
+        work. Store them privately and delete unwanted copies separately.
+      </p>
+      <h2>Questions</h2>
+      <p>
+        Contact the maintainer through
+        <a href="https://github.com/arviniox/focal/issues">Focal support</a>.
+        Issues are public. Please leave out private details and backup files.
+      </p>
+    </main>
+  </body>
+</html>

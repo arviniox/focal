@@ -30,6 +30,18 @@ Every task counts equally toward progress. Reopening a task updates the percenta
 
 </details>
 
+## Chrome side panel
+
+[Download the extension ZIP](https://github.com/arviniox/focal/releases/download/v1.2.0/focal-extension-1.2.0.zip) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
+
+Extract the ZIP to a permanent folder or use the extension directory in this repository.
+
+In desktop Chrome 123 or later, visit `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the [extension](extension/) folder. No build is needed. Pin Focal and click its toolbar icon to open the projects list. **Reload** returns to projects and discards unsaved form entries.
+
+If loading fails, reconnect and choose **Retry**. The panel loads the published Focal site and needs internet access to start. It uses the same local projects as [Focal](https://arviniox.github.io/focal/) in that browser profile. Allow access to `https://arviniox.github.io` so Chrome can share the site's storage with the embedded app. The extension requests no tab or browsing history access. Local development data stays separate.
+
+Run `npm run test:panel` after `npx playwright install chromium` for a live smoke test with a fresh temporary profile. It checks the toolbar setting, opens the panel document at narrow widths, and verifies changes in both directions. Set `PANEL_BROWSER=msedge` to use installed Edge instead.
+
 ## Local data and recovery
 
 Data lives in IndexedDB for the current browser profile and origin, including the port. Clearing site data, leaving private browsing or browser eviction can remove it. Development, preview and GitHub Pages use separate storage. Once the app loads, edits and backups work offline. Loading the app again requires access to the site.

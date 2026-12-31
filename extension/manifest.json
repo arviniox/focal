@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Focal — Project & Task Manager",
+  "version": "1.2.0",
+  "minimum_chrome_version": "123",
+  "description": "Track project progress and manage Focal tasks alongside your current page.",
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon.png"
+  },
+  "action": {
+    "default_title": "Open Focal",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon.png"
+    }
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "permissions": ["sidePanel"],
+  "host_permissions": ["https://arviniox.github.io/*"],
+  "side_panel": {
+    "default_path": "index.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; frame-src https://arviniox.github.io/focal/"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://arviniox.github.io/focal/?panel=1*"],
+      "all_frames": true,
+      "css": ["compact.css"],
+      "js": ["ready.js"]
+    }
+  ]
+}
