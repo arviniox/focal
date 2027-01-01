@@ -271,6 +271,11 @@ small {
   padding: 0 16px;
   flex-shrink: 0;
 }
+/* Switch label and fill together so enabling a button preserves contrast. */
+button.primary,
+button.danger {
+  transition: transform 120ms var(--ease);
+}
 .primary {
   background: var(--mint);
   color: var(--on-solid);
