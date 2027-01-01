@@ -10,7 +10,7 @@ Unfinished choices stay in order tomorrow. Each task appears once, with its actu
 
 Press **N** outside text fields or choose **New task**. Check the destination project before pressing **Enter**. In a project, the existing composer defaults to that project. New tasks start in To do and leave your Focus choices untouched.
 
-The 1.5 panel opens Today and collapses deadline groups. Choose Projects to see the dashboard. Reload discards unsaved entries. Export a backup before upgrading. Older backups start with empty Focus. Use 1.5 to restore new selections.
+In the side panel, expand **Overdue** or **Due today** to see deadlines. Choose **Projects** to see the dashboard.
 
 ## Quick start
 
@@ -77,9 +77,15 @@ If the panel fails to load, check your connection and site access, then choose *
 
 ### Update an existing installation
 
+For the 1.5.1 logo fix, save any open form and choose **Reload** in the panel footer. The panel loads the updated website. At narrow widths, the Focal icon and name stay together while the buttons can move to a second row.
+
+To update the installed extension files as well, follow these steps.
+
 Extract the new ZIP over the files in the folder you originally loaded, or update your checkout. In `chrome://extensions`, click **Reload** on the Focal card and reopen the panel.
 
 ## Local data and recovery
+
+Before upgrading from 1.4, export a backup and close older tabs. Focal upgrades existing boards automatically. Backups from 1.5 include your ordered Focus selections. Restoring an older backup starts with an empty Focus list.
 
 Data lives in IndexedDB for the current browser profile and origin, including the port. Clearing site data, leaving private browsing or browser eviction can remove it. Development, preview and GitHub Pages use separate storage. Once the app loads, edits and backups work offline. Loading the app again requires access to the site.
 

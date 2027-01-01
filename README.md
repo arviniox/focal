@@ -13,7 +13,7 @@
 
 </div>
 
-## Plan your day with Focal 1.5
+## Plan your day with Focal 1.5.1
 
 Open **Today** to see deadlines across active projects. Pick up to three tasks for **My Focus**, including work without a due date. Unfinished choices stay in place tomorrow.
 
@@ -31,7 +31,6 @@ Open **Today** to see deadlines across active projects. Pick up to three tasks f
 - **Plan in List.** Press **N** to add a task with a deadline, priority, labels and a checklist.
 - **Work in Board.** Drag a card into **In progress** or tap **Start**. Choose **Finish** to update the project’s progress.
 - **Find what’s due.** Open the oldest overdue task or the next deadline directly from **Projects**.
-- **Keep tasks beside your work.** The [Chrome side panel](docs/GUIDE.md#chrome-side-panel) shares projects with the web app in the same Chrome profile.
 
 <details>
 <summary>Watch the workflow and explore Projects and Board</summary>
@@ -52,6 +51,17 @@ Open **Today** to see deadlines across active projects. Pick up to three tasks f
 </picture>
 
 </details>
+
+## Work in the Chrome side panel
+
+Keep **Today** beside your current tab. Start a task on the web and continue its checklist in the panel using the same Chrome profile. Expand **Overdue** or **Due today** to see deadlines.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/panel-dark.png">
+  <img src="docs/panel-light.png" width="320" alt="Focal icon beside the wordmark in a narrow panel, with the Fix login redirect checklist open.">
+</picture>
+
+**Already using the panel?** Save any open form, then choose **Reload** in the panel footer to see the restored logo. [Install or update the extension](docs/GUIDE.md#chrome-side-panel)
 
 ## Where your work lives
 

@@ -20,6 +20,8 @@ See the [user guide](GUIDE.md) for current behavior and the [PRD](PRD.md) for re
 
 ## 1.5 — Focus
 
+**Shipped in 1.5.1.** The Focal icon and name stay together on mobile and in the [Chrome side panel](GUIDE.md#chrome-side-panel). Navigation wraps when space is tight.
+
 **Goal** Open Focal and identify the next action within seconds.
 
 | Required for 1.5.0 | Acceptance IDs in the [PRD](PRD.md#acceptance-criteria-for-150) |

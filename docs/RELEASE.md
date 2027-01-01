@@ -2,7 +2,7 @@
 
 The Focal icon and wordmark now stay visible together in the Chrome side panel and on mobile, including empty workspaces and screens with Quick Add. On very narrow screens, the controls can wrap to keep their touch targets readable.
 
-Reload the website or side panel to receive the fix. This patch makes no changes to project data, Focus selections or extension permissions.
+Save any open form, then refresh the website or choose **Reload** in the panel footer to receive the fix. See the [extension update guide](GUIDE.md#update-an-existing-installation) to update the unpacked files too.
 
 [Open Focal](https://arviniox.github.io/focal/) · [Download the Chrome extension ZIP](https://github.com/arviniox/focal/releases/download/v1.5.1/focal-extension-1.5.1.zip) · [Changes since v1.5.0](https://github.com/arviniox/focal/compare/v1.5.0...v1.5.1)
 
