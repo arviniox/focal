@@ -7,17 +7,17 @@
 **A personal project tracker that saves your work in your browser. No account required.**
 
 [![Open Focal](https://img.shields.io/badge/Open_Focal-006452?style=for-the-badge)](https://arviniox.github.io/focal/)
-[![Download Chrome extension (ZIP)](https://img.shields.io/badge/Download_Chrome_extension-123F38?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/arviniox/focal/releases/download/v1.5.2/focal-extension-1.5.2.zip)
+[![Download Chrome and Edge extension (ZIP)](https://img.shields.io/badge/Chrome_%26_Edge_extension-123F38?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/arviniox/focal/releases/download/v1.5.3/focal-extension-1.5.3.zip)
 
 [User guide](docs/GUIDE.md) · [Install the extension](docs/GUIDE.md#chrome-side-panel) · [Release notes](docs/RELEASE.md) · [Report an issue](https://github.com/arviniox/focal/issues/new/choose)
 
 </div>
 
-## What’s new in [Focal 1.5.2](https://github.com/arviniox/focal/releases/tag/v1.5.2)
+## What’s new in [Focal 1.5.3](https://github.com/arviniox/focal/releases/tag/v1.5.3)
 
-- **Quick Add** asks before discarding a draft and confirms which project received your task.
-- **My Focus** moves keyboard focus to the first replacement option. If a change in another tab affects your choice, the picker explains what changed and returns to search.
-- **Delete** a task or project by holding the button for two seconds. Release early to cancel, or choose **Undo** within 15 seconds.
+- **Chrome and Edge** use the same [extension ZIP](https://github.com/arviniox/focal/releases/download/v1.5.3/focal-extension-1.5.3.zip). Pin Focal to keep your tasks beside the current tab.
+- **Startup** shows a focus animation, followed by a skeleton layout only when local data takes longer to load. Both respect reduced motion.
+- **Navigation** keeps the Focal logo in place when switching tabs, including in narrow panels.
 
 ## Plan your day with Focal
 
@@ -58,9 +58,9 @@ Open **Today** to see deadlines across active projects. Pick up to three tasks f
 
 </details>
 
-## Work in the Chrome side panel
+## Work in the Chrome side panel or Edge sidebar
 
-Keep **Today** beside your current tab. Start a task on the web and continue its checklist in the panel using the same Chrome profile. Expand **Overdue** or **Due today** to see deadlines.
+Keep **Today** beside your current tab. Start a task on the web and continue its checklist in the panel using the same browser profile. Expand **Overdue** or **Due today** to see deadlines.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/panel-dark.png">

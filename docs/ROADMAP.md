@@ -4,7 +4,7 @@
 
 Focal helps independent developers, freelancers and students choose their next task. Each release must keep the core workflow local, usable without an account and independent of external services.
 
-- **Current release** [1.5.2](RELEASE.md)
+- **Current release** [1.5.3](RELEASE.md)
 - **Requirements** [1.5 — Focus](PRD.md#15--focus)
 
 Later milestones describe the proposed sequence through 2.0. Explorations require a separate decision before implementation. No release dates are committed.
@@ -14,11 +14,13 @@ Later milestones describe the proposed sequence through 2.0. Explorations requir
 - Projects originally opened first and shows active project progress, the oldest overdue task and the next deadline. Open either featured task for editing.
 - List and Board share task status, ordering, priorities, due dates, labels, checklists, filters and search. Desktop dragging, keyboard controls and mobile status tabs are available.
 - Projects support archive and restore. Project and task deletion have a short Undo window. Backups restore by replacing the full local dataset.
-- The manually installed Chrome side panel shares projects with the published website in the same profile. Both need a connection to load. Editing and local backups work offline once loaded.
+- The manually installed Chrome or Edge panel shares projects with the published website in the same profile. Both need a connection to load. Editing and local backups work offline once loaded.
 
 See the [user guide](GUIDE.md) for current behavior and the [PRD](PRD.md) for requirements that carry forward.
 
 ## 1.5 — Focus
+
+**1.5.3.** Chrome and Edge share one extension package. Startup adapts to local read time, and navigation keeps the logo in place.
 
 **1.5.2.** Quick Add protects drafts and confirms saves. Focus replacement handles changes in another tab. Task and project deletion both require a two-second hold.
 

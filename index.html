@@ -2,6 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/extension/loading.css" />
+    <style>
+      #root + .startup { position: fixed; inset: 0; }
+      #root:not(:empty) + .startup { display: none; }
+      @media (scripting: none) {
+        #root + .startup { display: none; }
+      }
+    </style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>focal. — Personal project tracker and task boards</title>
     <meta name="description" content="Track personal projects, move tasks across a three-column board and see your progress. Save work in your browser and export JSON backups without an account." />
@@ -23,6 +31,10 @@
   </head>
   <body>
     <div id="root"></div>
+    <div class="startup" role="status" aria-label="Loading projects…">
+      <span class="focus-mark" aria-hidden="true"><svg width="80" height="80" viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M14 27V21Q14 14 21 14H27M53 14H59Q66 14 66 21V27M66 53V59Q66 66 59 66H53M27 66H21Q14 66 14 59V53"/><g><circle cx="40" cy="40" r="11"/><circle fill="currentColor" cx="40" cy="40" r="3"/></g></svg></span>
+      <span aria-hidden="true">focal<b>.</b></span>
+    </div>
     <noscript>Enable JavaScript to manage projects and tasks in this browser.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

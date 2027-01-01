@@ -4,7 +4,7 @@
 
 Focal helps independent developers, freelancers and students decide what to work on next across personal projects. The goal is to identify the next action within seconds of opening Focal.
 
-[Current guide](GUIDE.md) | [1.5.2 release notes](RELEASE.md) | [Roadmap through 2.0](ROADMAP.md)
+[Current guide](GUIDE.md) | [1.5.3 release notes](RELEASE.md) | [Roadmap through 2.0](ROADMAP.md)
 
 ## Product principles
 

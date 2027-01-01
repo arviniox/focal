@@ -1355,6 +1355,99 @@ function RecentProjects({
     </div>
   ) : null;
 }
+function WorkspaceSkeleton({
+  hash,
+  compact,
+}: {
+  hash: string;
+  compact: boolean;
+}) {
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    // Avoid flashing placeholders on a fast local read.
+    const timer = window.setTimeout(() => setVisible(true), 180);
+    return () => window.clearTimeout(timer);
+  }, []);
+  if (!visible) return null;
+  const today = !hash || hash === "#/today";
+  const rows = (count: number) =>
+    Array.from({ length: count }, (_, i) => (
+      <div className="placeholder-row" key={i}>
+        <i />
+        <span>
+          <i />
+          <i />
+        </span>
+        <i />
+      </div>
+    ));
+  return (
+    <div
+      className={compact ? "shell skeleton compact" : "shell skeleton"}
+      role="status"
+      aria-label="Loading projects…"
+    >
+      <nav aria-hidden="true" inert>
+        <a className="brand">
+          <span>
+            focal<b>.</b>
+          </span>
+        </a>
+        <a>
+          <CalendarDays />
+          <span>Today</span>
+        </a>
+        <a>
+          <LayoutDashboard />
+          <span>Projects</span>
+        </a>
+        <a>
+          <Archive />
+          <span>Archive</span>
+        </a>
+        <i className="theme-control" />
+        <i />
+      </nav>
+      <main aria-hidden="true" className={today ? "today" : undefined}>
+        <div className={today ? "day-column" : undefined}>
+          <div className="daily-head">
+            <div>
+              {today ? (
+                <h1>Today</h1>
+              ) : (
+                <h1>
+                  {hash === "#/archive" ? (
+                    "Archive"
+                  ) : hash === "#/" ? (
+                    "Projects"
+                  ) : (
+                    <i />
+                  )}
+                </h1>
+              )}
+              <i />
+            </div>
+            <i />
+          </div>
+          {today && (
+            <section className="my-focus">
+              <div className="daily-head">
+                <h2>
+                  <Focus />
+                  My Focus
+                </h2>
+              </div>
+              {rows(2)}
+              <i />
+            </section>
+          )}
+          {rows(3)}
+        </div>
+      </main>
+    </div>
+  );
+}
+
 function App() {
   const day = useDay();
   const [picker, setPicker] = useState<{ candidate?: Task }>();
@@ -1455,6 +1548,7 @@ function App() {
   }, []);
   const active = data?.projects.filter((p) => !p.archived) ?? [];
   function quick() {
+    if (!data) return;
     setSaved(undefined);
     if (!active.length) {
       setAction({ kind: "project" });
@@ -1495,7 +1589,8 @@ function App() {
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
   }, []);
-  if (data === undefined) return <div className="empty">Loading projects…</div>;
+  if (data === undefined)
+    return <WorkspaceSkeleton hash={hash} compact={compact} />;
   if (!data)
     return (
       <div className="empty" role="alert">

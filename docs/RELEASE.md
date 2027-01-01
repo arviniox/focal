@@ -1,3 +1,18 @@
+# Focal v1.5.3 — Focus loading and Chrome & Edge side panels
+
+- Open Focal in the Chrome side panel or Microsoft Edge sidebar with the same extension ZIP. No new permissions are required.
+- A focus animation appears at startup. If reading local projects takes longer, a skeleton shows the page layout. Fast reads skip the skeleton. Both stages respect reduced motion.
+- The Focal logo stays in place when switching between Today, Projects and Archive, including on narrow screens.
+- Pressing N during startup no longer opens the wrong form.
+
+## Install or update
+
+[Download the Chrome and Edge ZIP](https://github.com/arviniox/focal/releases/download/v1.5.3/focal-extension-1.5.3.zip) and extract it to a permanent folder. Open `chrome://extensions` or `edge://extensions`, enable **Developer mode**, choose **Load unpacked** and select the folder containing `manifest.json`. Pin Focal and click its icon.
+
+For an update, extract the ZIP over your existing extension folder, then click **Reload** on the Focal extension card. Projects stay in the current browser profile. Export a backup before switching browsers.
+
+[Open Focal](https://arviniox.github.io/focal/) · [Installation guide](https://github.com/arviniox/focal/blob/v1.5.3/docs/GUIDE.md#chrome-side-panel) · [Changes since v1.5.2](https://github.com/arviniox/focal/compare/v1.5.2...v1.5.3)
+
 # Focal v1.5.2 — Quick Add and My Focus
 
 - Quick Add asks before discarding a changed draft. A brief message confirms which project received the task, even if it has no due date.

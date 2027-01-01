@@ -5,6 +5,8 @@ const heading = document.querySelector("h1");
 const detail = document.querySelector("p");
 const retry = document.querySelector("#retry");
 function failed() {
+  statusBox.classList.remove("startup");
+  statusBox.removeAttribute("aria-label");
   heading.textContent = navigator.onLine
     ? "Focal couldn't load"
     : "You're offline";

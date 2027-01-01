@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <title>Focal</title>
+    <link rel="stylesheet" href="loading.css" />
     <style>
       body {
         margin: 0;
@@ -50,6 +51,19 @@
       [hidden] {
         display: none;
       }
+      section.startup {
+        flex: 1;
+        margin: 0;
+        max-width: none;
+      }
+      .startup > :not(span),
+      section:not(.startup) > span {
+        display: none;
+      }
+      .startup:not([hidden]) + iframe {
+        position: absolute;
+        visibility: hidden;
+      }
       section {
         margin: auto;
         padding: 24px;
@@ -75,8 +89,26 @@
     </style>
   </head>
   <body>
-    <section role="status">
-      <img src="icon.png" alt="" width="72" height="72" />
+    <section class="startup" role="status" aria-label="Opening Focal…">
+      <span class="focus-mark" aria-hidden="true"
+        ><svg
+          width="80"
+          height="80"
+          viewBox="0 0 80 80"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+        >
+          <path
+            d="M14 27V21Q14 14 21 14H27M53 14H59Q66 14 66 21V27M66 53V59Q66 66 59 66H53M27 66H21Q14 66 14 59V53"
+          />
+          <g>
+            <circle cx="40" cy="40" r="11" />
+            <circle fill="currentColor" cx="40" cy="40" r="3" />
+          </g></svg
+      ></span>
+      <span aria-hidden="true">focal<b>.</b></span>
       <h1>Opening Focal…</h1>
       <p></p>
       <button id="retry" hidden>Retry</button>

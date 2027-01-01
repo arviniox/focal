@@ -3,14 +3,26 @@ import path from "node:path";
 import { env } from "node:process";
 import { URL } from "node:url";
 
-const dir = path.resolve("extension");
+const dir = path.resolve(env.PANEL_DIR || "extension");
+const channel = env.PANEL_BROWSER || "chromium";
+// Branded Chrome no longer accepts --load-extension. Load the unpacked
+// package over Playwright's local pipe in this disposable profile only.
+const chrome = channel === "chrome";
 const ctx = await chromium.launchPersistentContext("", {
-  channel: env.PANEL_BROWSER || "chromium",
+  channel,
   headless: true,
   timeout: 15000,
-  args: ["--load-extension=" + dir, "--disable-extensions-except=" + dir],
+  ignoreDefaultArgs: chrome ? ["--disable-extensions"] : undefined,
+  args: chrome
+    ? ["--enable-unsafe-extension-debugging"]
+    : ["--load-extension=" + dir, "--disable-extensions-except=" + dir],
 });
 try {
+  if (chrome) {
+    const session = await ctx.browser().newBrowserCDPSession();
+    await session.send("Extensions.loadUnpacked", { path: dir });
+    await session.detach();
+  }
   const worker =
     ctx.serviceWorkers()[0] ||
     (await ctx.waitForEvent("serviceworker", { timeout: 6000 }));

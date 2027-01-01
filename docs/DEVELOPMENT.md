@@ -23,7 +23,7 @@ npm run test:e2e
 
 Use `npm run format` to apply formatting. The build runs strict TypeScript checks and bundles the app. Browser tests serve the built files on 127.0.0.1 port 48174 and use isolated profiles.
 
-For a live side panel smoke test, run `npx playwright install chromium` followed by `npm run test:panel`. The test uses a temporary profile to check the toolbar setting, narrow layouts, offline recovery and updates in both directions between the panel and the published site. It also captures a dark mode screenshot. Set `PANEL_BROWSER=msedge` to use installed Edge instead.
+For a live side panel smoke test, run `npx playwright install chromium` followed by `npm run test:panel`. The test uses a temporary profile to check the toolbar setting, narrow layouts, offline recovery and updates in both directions between the panel and the published site. It also captures a dark mode screenshot. Set `PANEL_BROWSER=msedge` or `PANEL_BROWSER=chrome` to use installed Edge or Chrome instead. To check a release ZIP, extract it and set `PANEL_DIR` to the folder containing its manifest.
 
 For a pre-release panel test, build first and set `PANEL_LOCAL=1` when running `npm run test:panel`. Playwright serves the local dist files at the expected site URLs in its temporary profile. The extension manifest stays unchanged.
 

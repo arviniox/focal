@@ -214,13 +214,76 @@ test("persistent profile survives browser exit and database upgrade", async ({
   }
 });
 
+test("startup respects reduced motion and ends when projects are ready", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  let resume;
+  const ready = new Promise((resolve) => {
+    resume = resolve;
+  });
+  await page.route("**/assets/*.js", async (route) => {
+    await ready;
+    await route.continue();
+  });
+  await page.goto("./", { waitUntil: "commit" });
+  const status = page.getByRole("status", { name: "Loading projects…" });
+  try {
+    await expect(status).toBeVisible();
+    await expect(status.locator(".focus-mark path")).toHaveCSS(
+      "animation-name",
+      "none",
+    );
+  } finally {
+    resume();
+  }
+  await expect(page.getByRole("link", { name: "Focal" })).toBeVisible();
+  await expect(status).toBeHidden();
+});
+
+test("slow storage shows the skeleton without accepting shortcuts", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const open = globalThis.IDBFactory.prototype.open;
+    globalThis.IDBFactory.prototype.open = function (...args) {
+      const request = open.apply(this, args);
+      request.addEventListener(
+        "success",
+        (event) => {
+          event.stopImmediatePropagation();
+          globalThis.addEventListener(
+            "resume-storage",
+            () => request.dispatchEvent(new globalThis.Event("success")),
+            { once: true },
+          );
+        },
+        { capture: true, once: true },
+      );
+      globalThis.IDBFactory.prototype.open = open;
+      return request;
+    };
+  });
+  await page.goto("./#/today");
+  await expect(page.locator(".skeleton .my-focus")).toBeVisible();
+  await expect(page.locator(".startup")).toBeHidden();
+  await page.keyboard.press("n");
+  await page.evaluate(() =>
+    globalThis.dispatchEvent(new globalThis.Event("resume-storage")),
+  );
+  await expect(page.getByRole("link", { name: "Focal" })).toBeVisible();
+  await expect(page.locator(".skeleton")).toHaveCount(0);
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+});
+
 test("narrow navigation keeps the logo beside the wordmark", async ({
   page,
 }) => {
   await page.goto("./?panel=1");
   const brand = page.locator("nav .brand");
+  const positions = new Map();
   async function checkBrand() {
-    for (const width of [320, 360, 365, 390, 401]) {
+    for (const width of [320, 360, 365, 384, 390, 400, 401, 768, 1920]) {
       await page.setViewportSize({ width, height: 700 });
       await expect(brand.locator("span")).toBeVisible();
       await expect
@@ -236,6 +299,9 @@ test("narrow navigation keeps the logo beside the wordmark", async ({
           }),
         )
         .toBe(true);
+      const bounds = await brand.locator("span").boundingBox();
+      if (positions.has(width)) expect(bounds).toEqual(positions.get(width));
+      else positions.set(width, bounds);
     }
   }
   await checkBrand();
@@ -245,4 +311,9 @@ test("narrow navigation keeps the logo beside the wordmark", async ({
   await page.locator("header a").click();
   await expect(page.locator("nav [aria-keyshortcuts]")).toBeVisible();
   await checkBrand();
+  for (const name of ["Today", "Archive"]) {
+    await page.getByRole("link", { name, exact: true }).click();
+    await expect(page.locator("nav [aria-current]")).toHaveAccessibleName(name);
+    await checkBrand();
+  }
 });

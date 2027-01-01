@@ -1,6 +1,6 @@
 # Focal user guide
 
-[Back to Focal](../README.md) · [Tasks](#task-details) · [Chrome side panel](#chrome-side-panel) · [Backups](#local-data-and-recovery)
+[Back to Focal](../README.md) · [Tasks](#task-details) · [Chrome and Edge](#chrome-side-panel) · [Backups](#local-data-and-recovery)
 
 ## Plan your day in 1.5
 
@@ -60,16 +60,18 @@ Both views show the same tasks. Focal remembers your last view across projects i
 
 </details>
 
-## Chrome side panel
+<a id="chrome-side-panel"></a>
 
-The side panel opens the published Focal site alongside your current tab. The panel and website share projects in the same Chrome profile. Both need an internet connection to start.
+## Chrome side panel and Edge sidebar
 
-[Download the v1.5.2 ZIP](https://github.com/arviniox/focal/releases/download/v1.5.2/focal-extension-1.5.2.zip) · [Release notes](RELEASE.md) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
+The side panel opens the published Focal site alongside your current tab. The panel and website share projects in the same browser profile. Chrome and Edge keep separate data. Use [export and restore](#local-data-and-recovery) to transfer projects. Both need an internet connection to start.
 
-### Install in desktop Chrome 123 or later
+[Download the v1.5.3 ZIP](https://github.com/arviniox/focal/releases/download/v1.5.3/focal-extension-1.5.3.zip) · [Release notes](RELEASE.md) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
+
+### Install on desktop Chrome 123+ or Microsoft Edge 123+
 
 1. Extract the ZIP to a permanent folder. If you cloned this repository, you can use the [extension](../extension/) folder directly without a build.
-2. Open `chrome://extensions`, enable **Developer mode** and choose **Load unpacked**. Select the folder containing `manifest.json`.
+2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge, enable **Developer mode** and choose **Load unpacked**. Select the folder containing `manifest.json`.
 3. Allow access to `https://arviniox.github.io` so the panel can share the site's storage. Focal requests no tab or browsing history access.
 4. Pin Focal and click its toolbar icon to open **Today** or create your first project.
 
@@ -81,7 +83,7 @@ To load the latest published changes, save any open form and choose **Reload** i
 
 To update the installed extension files as well, follow these steps.
 
-Extract the new ZIP over the files in the folder you originally loaded, or update your checkout. In `chrome://extensions`, click **Reload** on the Focal card and reopen the panel.
+Extract the new ZIP over the files in the folder you originally loaded, or update your checkout. In `chrome://extensions` or `edge://extensions`, click **Reload** on the Focal card and reopen the panel.
 
 ## Local data and recovery
 

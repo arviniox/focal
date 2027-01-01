@@ -1,0 +1,65 @@
+/* Hallmark v2 · Focal · scope: component · modern-minimal */
+/* Bring the frame and lens into focus around a fixed centre. */
+:root {
+  --opening-surface: light-dark(#f8faf9, #202126);
+  --opening-ink: light-dark(#192221, #e4e5e9);
+  --opening-mint: light-dark(#007961, #88cbb5);
+  --opening-font: system-ui, sans-serif;
+}
+.startup {
+  color-scheme: light dark;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 16px;
+  background: var(--surface, var(--opening-surface));
+  color: var(--ink, var(--opening-ink));
+  font: 750 32px/1.2 var(--brand-font, var(--opening-font));
+  letter-spacing: -1.8px;
+}
+[data-theme] .startup {
+  color-scheme: inherit;
+}
+.startup b,
+.focus-mark {
+  color: var(--mint, var(--opening-mint));
+}
+.focus-mark svg {
+  display: block;
+  width: 80px;
+  height: 80px;
+}
+.focus-mark path,
+.focus-mark g {
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .focus-mark path {
+    animation: focus-frame 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  .focus-mark g {
+    animation: focus-lens 2.4s ease infinite;
+  }
+}
+@keyframes focus-frame {
+  0%,
+  100% {
+    transform: scale(1.16);
+    opacity: 0.55;
+  }
+  40%,
+  68% {
+    transform: scale(0.84);
+    opacity: 1;
+  }
+}
+@keyframes focus-lens {
+  0%,
+  100% {
+    transform: scale(0.66);
+  }
+  40%,
+  68% {
+    transform: scale(1.12);
+  }
+}
