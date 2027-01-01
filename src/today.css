@@ -293,6 +293,11 @@ nav button:not(.collapse-sidebar) {
     padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   }
 }
+@media (max-width: 720px) {
+  nav {
+    flex-wrap: wrap;
+  }
+}
 @media (max-width: 400px) {
   nav {
     gap: 0;
@@ -303,7 +308,7 @@ nav button:not(.collapse-sidebar) {
     font-size: 19px;
   }
 }
-@media (max-width: 364px) {
+@media (max-width: 384px) {
   nav:has([aria-keyshortcuts]) {
     display: grid;
     grid-template-columns: repeat(6, minmax(44px, 1fr));
@@ -314,9 +319,8 @@ nav button:not(.collapse-sidebar) {
     margin: auto;
   }
 }
-@media (max-width: 319px) {
+@media (max-width: 342px) {
   nav {
-    flex-wrap: wrap;
     justify-content: space-evenly;
   }
   nav .brand {
