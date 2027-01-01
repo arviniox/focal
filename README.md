@@ -1,5 +1,5 @@
 <h1 align="center">
-  <a href="https://arviniox.github.io/focal/"><img src="docs/banner.png" width="100%" alt="Focal. Your projects. Your browser. Your data."></a>
+  <a href="https://arviniox.github.io/focal/"><img src="docs/banner.png" width="100%" alt="Focal. Keep projects in focus. Track tasks right in your browser. Website launch in progress."></a>
 </h1>
 
 <div align="center">
