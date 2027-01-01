@@ -7,13 +7,19 @@
 **A personal project tracker that saves your work in your browser. No account required.**
 
 [![Open Focal](https://img.shields.io/badge/Open_Focal-006452?style=for-the-badge)](https://arviniox.github.io/focal/)
-[![Download Chrome extension (ZIP)](https://img.shields.io/badge/Download_Chrome_extension-123F38?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/arviniox/focal/releases/download/v1.5.1/focal-extension-1.5.1.zip)
+[![Download Chrome extension (ZIP)](https://img.shields.io/badge/Download_Chrome_extension-123F38?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/arviniox/focal/releases/download/v1.5.2/focal-extension-1.5.2.zip)
 
 [User guide](docs/GUIDE.md) · [Install the extension](docs/GUIDE.md#chrome-side-panel) · [Release notes](docs/RELEASE.md) · [Report an issue](https://github.com/arviniox/focal/issues/new/choose)
 
 </div>
 
-## Plan your day with Focal 1.5.1
+## What’s new in [Focal 1.5.2](https://github.com/arviniox/focal/releases/tag/v1.5.2)
+
+- **Quick Add** asks before discarding a draft and confirms which project received your task.
+- **My Focus** moves keyboard focus to the first replacement option. If a change in another tab affects your choice, the picker explains what changed and returns to search.
+- **Delete** a task or project by holding the button for two seconds. Release early to cancel, or choose **Undo** within 15 seconds.
+
+## Plan your day with Focal
 
 Open **Today** to see deadlines across active projects. Pick up to three tasks for **My Focus**, including work without a due date. Unfinished choices stay in place tomorrow.
 
@@ -61,7 +67,7 @@ Keep **Today** beside your current tab. Start a task on the web and continue its
   <img src="docs/panel-light.png" width="320" alt="Focal icon beside the wordmark in a narrow panel, with the Fix login redirect checklist open.">
 </picture>
 
-**Already using the panel?** Save any open form, then choose **Reload** in the panel footer to see the restored logo. [Install or update the extension](docs/GUIDE.md#chrome-side-panel)
+**Already using the panel?** Save any open form, then choose **Reload** in the panel footer to load the latest version. [Install or update the extension](docs/GUIDE.md#chrome-side-panel)
 
 ## Where your work lives
 

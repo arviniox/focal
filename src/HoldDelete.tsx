@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Trash2 } from "lucide-react";
 
-const duration = 3000;
+export const holdSeconds = 2;
+const duration = holdSeconds * 1000;
 export function HoldDelete({ remove }: { remove: () => void }) {
   const active = useRef<{ source: string | number; timer: number } | null>(
     null,
@@ -76,7 +77,7 @@ export function HoldDelete({ remove }: { remove: () => void }) {
       onKeyUp={(e) => cancel(e.key)}
     >
       <Trash2 />
-      <span>Hold to delete · 3s</span>
+      <span>Hold to delete ({holdSeconds}s)</span>
     </button>
   );
 }

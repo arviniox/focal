@@ -1,7 +1,6 @@
 /* Hallmark v2 · Focal app · existing IBM Plex Sans and theme tokens */
 /* Keep the next action visible. Limit emphasis to selected work. */
 :root {
-  --late: light-dark(#b63245, #eba1aa);
   --focus-wash: color-mix(in srgb, var(--mint) 5%, var(--paper));
 }
 html,

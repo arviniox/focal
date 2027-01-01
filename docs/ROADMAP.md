@@ -4,7 +4,7 @@
 
 Focal helps independent developers, freelancers and students choose their next task. Each release must keep the core workflow local, usable without an account and independent of external services.
 
-- **Current release** [1.5.1](RELEASE.md)
+- **Current release** [1.5.2](RELEASE.md)
 - **Requirements** [1.5 — Focus](PRD.md#15--focus)
 
 Later milestones describe the proposed sequence through 2.0. Explorations require a separate decision before implementation. No release dates are committed.
@@ -19,6 +19,8 @@ Later milestones describe the proposed sequence through 2.0. Explorations requir
 See the [user guide](GUIDE.md) for current behavior and the [PRD](PRD.md) for requirements that carry forward.
 
 ## 1.5 — Focus
+
+**1.5.2.** Quick Add protects drafts and confirms saves. Focus replacement handles changes in another tab. Task and project deletion both require a two-second hold.
 
 **Shipped in 1.5.1.** The Focal icon and name stay together on mobile and in the [Chrome side panel](GUIDE.md#chrome-side-panel). Navigation wraps when space is tight.
 

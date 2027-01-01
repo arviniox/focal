@@ -1,3 +1,12 @@
+# Focal v1.5.2 — Quick Add and My Focus
+
+- Quick Add asks before discarding a changed draft. A brief message confirms which project received the task, even if it has no due date.
+- When replacing a focus task, keyboard focus moves to the first choice. If another tab finishes the candidate, adds it to focus or frees a slot, the picker explains what changed and returns to search.
+- Hold for two seconds to delete a task or project. Release early to cancel. Undo remains available for 15 seconds.
+- Buttons, menus and forms use consistent spacing and theme colors. Disabled buttons have a distinct fill, label color and cursor.
+
+[Open Focal](https://arviniox.github.io/focal/) · [Download the Chrome extension ZIP](https://github.com/arviniox/focal/releases/download/v1.5.2/focal-extension-1.5.2.zip) · [Installation guide](https://github.com/arviniox/focal/blob/v1.5.2/docs/GUIDE.md#chrome-side-panel) · [Changes since v1.5.1](https://github.com/arviniox/focal/compare/v1.5.1...v1.5.2)
+
 # Focal v1.5.1 — Restore the logo in narrow panels
 
 The Focal icon and wordmark now stay visible together in the Chrome side panel and on mobile, including empty workspaces and screens with Quick Add. On very narrow screens, the controls can wrap to keep their touch targets readable.

@@ -4,7 +4,7 @@
 
 Focal helps independent developers, freelancers and students decide what to work on next across personal projects. The goal is to identify the next action within seconds of opening Focal.
 
-[Current guide](GUIDE.md) | [1.5.1 release notes](RELEASE.md) | [Roadmap through 2.0](ROADMAP.md)
+[Current guide](GUIDE.md) | [1.5.2 release notes](RELEASE.md) | [Roadmap through 2.0](ROADMAP.md)
 
 ## Product principles
 
@@ -23,7 +23,7 @@ The website and the manually installed Chrome side panel previously opened **Pro
 | Tasks | Each task has a nonblank title and one project. Support descriptions, priority, due dates, labels, checklists, search, filters and sorting. New tasks start in To do. |
 | List and Board | Share tasks and manual order. Support To do, In progress and Done, including Start, Finish and Reopen. Offer drag and drop on desktop, accessible menu actions and status tabs on narrow boards. Remember the selected view. |
 | Progress | Count each parent task once. Open means To do or In progress. Divide Done by total tasks and round to a whole percent. An empty project has zero open tasks and shows No tasks yet. Filters and checklist items never change the denominator. |
-| Deletion | Require a three-second hold for project or task deletion. Offer Undo for 15 seconds in the relevant view. Reloading loses undo history. Archiving is reversible separately. |
+| Deletion | Require a two-second hold for project or task deletion. Offer Undo for 15 seconds in the relevant view. Reloading loses undo history. Archiving is reversible separately. |
 | Appearance | Use English UI, Gregorian dates, locally served IBM Plex Sans and light and dark themes. Follow the system initially and remember a manual choice. |
 | Storage | Dexie schema 2 stores projects with their tasks in IndexedDB per origin and browser profile. The published site and panel share data in the same Chrome profile. Loading requires a connection. Once loaded, edits, export and restore work offline. |
 | Backups | Version 1 JSON contains active and archived projects and their tasks. Explain that exported files are readable. Validate format, fields, statuses, unique IDs and references. Preview counts and require confirmation before transactional replacement. |
@@ -72,7 +72,7 @@ Each ID describes an observable outcome to verify before release.
 
 - **Q01 — Capture anywhere.** Offer Quick Add on Today, Projects, Archive and both project views, including on mobile and in the panel. N opens it outside editable fields and dialogs. Preserve existing drafts and return to the originating view after save or cancel.
 - **Q02 — Destination.** Require a nonblank title and exactly one active project. Show the destination before saving and allow changing it. Prefer the current active project, then the sole or most recently used active project. Otherwise require selection. Offer creation if none exists.
-- **Q03 — Defaults.** Enter or Add task creates one To do task. Escape cancels without writing. Date and other details are optional. A new task defaults to no date and never takes a Focus slot automatically.
+- **Q03 — Defaults.** Enter or Add task creates one To do task. Escape cancels without writing after confirmation if the draft changed. Confirm the destination after a successful save. Date and other details are optional. A new task defaults to no date and never takes a Focus slot automatically.
 - **C01 — Count.** Count unique Done parent tasks in active projects whose recorded completion time falls today in device local time. Include completions from any view. Exclude checklist items and records without a completion time. Expanding the count reveals the matching tasks and projects.
 - **C02 — Reopen.** Finish, reopen and finish the same task today. Its contribution must be one, zero and one respectively. Editing a completed task must not move its completion date.
 - **C03 — Date boundaries.** Recompute due groups and completion counts at local midnight and on return from sleep or a time zone change. Test a completion near midnight where UTC and local dates differ. A date-only deadline keeps its original calendar date.

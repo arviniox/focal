@@ -116,7 +116,7 @@ test("keyboard and touch navigation, focus and contrast", async ({
   await activate(button("Manage Launch"));
   await activate(button("Delete task"));
   await expect(page.getByRole("dialog")).toContainText("Launch");
-  const hold = button("Hold to delete · 3s");
+  const hold = button("Hold to delete (2s)");
   await activate(hold);
   await expect(page.getByRole("dialog")).toBeVisible();
   await hold.focus();

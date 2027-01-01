@@ -1,7 +1,11 @@
+/* Hallmark v2 · Focal 1.5.2 · scope: app · redesign: polish */
+/* Preserve the compact board and give save, disabled and delete states distinct feedback. */
 @import "tailwindcss";
 @import "@fontsource-variable/ibm-plex-sans";
 
 :root {
+  --brand-font: system-ui, sans-serif;
+  --body-font: "IBM Plex Sans Variable", var(--brand-font);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --meta-size: 0.8125rem;
   --body-size: 0.875rem;
@@ -34,13 +38,32 @@
   --soft: light-dark(#f4f6f5, #23252b);
   --deep: light-dark(#074b3d, #a4dac7);
   --track: light-dark(#cedbd7, #50535e);
+  --on-solid: #fff;
+  --danger-hover: #91242a;
+  --danger: #b33137;
+  --card-shade: #102f2305;
+  --dialog-shade: #02161133;
+  --backdrop: light-dark(#071d1a42, #0008);
+  --error: light-dark(#a72925, #ffaaa5);
+  --working: light-dark(#884701, #ffca79);
+  --planned: light-dark(#4162a3, #a4b7dc);
+  --lane: light-dark(#edf1f0, #191a1f);
+  --lane-shade: #00000008;
+  --notice-shade: #0002;
+  --hover-shade: light-dark(#101a1814, transparent);
+  --late: light-dark(#b63245, #eba1aa);
+  --editor-scrim: #06191132;
+  --menu-scrim: #06191160;
+  --hold-fill: #790f1a;
+  --primary-dark: #356957;
+  --on-primary-dark: #f2f7f5;
+  --primary-dark-hover: #3d7261;
+  --notice-dark: #363940;
+  --destructive-text: light-dark(#ab3443, #eba1aa);
   color: var(--ink);
   min-height: 100%;
   background: var(--surface);
-  font:
-    1rem/1.45 "IBM Plex Sans Variable",
-    system-ui,
-    sans-serif;
+  font: 1rem/1.45 var(--body-font);
   font-variant-numeric: tabular-nums;
 }
 :root[data-theme="dark"] {
@@ -79,7 +102,7 @@ a {
   font-size: var(--body-size);
   font-weight: 500;
   min-height: 40px;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: 10px;
   transition:
     background-color 140ms var(--ease),
@@ -94,9 +117,13 @@ a:hover {
   outline: 3px solid var(--mint);
   outline-offset: 2px;
 }
-button:disabled {
-  opacity: 0.55;
-  cursor: default;
+button:disabled,
+[data-theme] button.primary:disabled,
+button.danger:disabled {
+  background: var(--soft);
+  color: var(--quiet);
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: not-allowed;
 }
 svg {
   width: 18px;
@@ -141,7 +168,7 @@ nav button {
   margin-top: auto;
 }
 .brand {
-  font-family: system-ui, sans-serif;
+  font-family: var(--brand-font);
   font-size: 27px;
   font-weight: 750;
   letter-spacing: -1.6px;
@@ -179,8 +206,8 @@ header,
 }
 header {
   min-height: 64px;
-  padding: 10px 20px;
-  margin-bottom: 14px;
+  padding: 8px 20px;
+  margin-bottom: 16px;
   color: var(--quiet);
   font-size: 14px;
 }
@@ -190,7 +217,7 @@ header {
   border: 1px solid var(--track);
   background: var(--paper);
   border-radius: 10px;
-  padding: 0 15px;
+  padding: 0 16px;
 }
 .search input {
   min-width: 0;
@@ -216,7 +243,7 @@ h2 {
   font-size: var(--section-size);
   font-weight: 600;
   letter-spacing: -0.4px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 h3 {
   font-size: var(--task-size);
@@ -246,17 +273,17 @@ small {
 }
 .primary {
   background: var(--mint);
-  color: white;
+  color: var(--on-solid);
 }
 .primary:hover {
   background: var(--deep);
 }
 .danger:hover {
-  background: #91242a;
+  background: var(--danger-hover);
 }
 .danger {
-  background: #b33137;
-  color: white;
+  background: var(--danger);
+  color: var(--on-solid);
 }
 .outline-btn {
   border: 1px solid var(--line);
@@ -477,14 +504,14 @@ article {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 0 5px;
+  padding: 0 4px;
   font-size: 15px;
 }
 .lanes h2 span,
 .tabs span {
   font-size: 12px;
   background: var(--line);
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 8px;
 }
 .lanes section,
@@ -509,20 +536,20 @@ article {
 }
 article {
   margin-bottom: 12px;
-  box-shadow: 0 2px 4px #102f2305;
+  box-shadow: 0 2px 4px var(--card-shade);
 }
 article p {
   margin-top: 8px;
 }
 .actions {
-  margin: 14px -7px -6px;
+  margin: 16px -8px -8px;
   gap: 0;
   color: var(--quiet);
 }
 .actions button {
   font-size: 13px;
-  gap: 5px;
-  padding: 0 7px;
+  gap: 4px;
+  padding: 0 8px;
 }
 .actions svg {
   width: 16px;
@@ -532,9 +559,8 @@ article p {
   top: 100%;
   z-index: 5;
   min-width: 155px;
-  border: 1px solid var(--line);
   border-radius: 13px;
-  padding: 5px;
+  padding: 4px;
   background: var(--paper);
   box-shadow: var(--floating);
   color: var(--ink);
@@ -550,18 +576,18 @@ dialog {
   border-radius: 21px;
   width: min(410px, 94%);
   margin: auto;
-  padding: 25px;
+  padding: 24px;
   box-shadow:
     var(--floating),
-    0 24px 80px #02161133;
+    0 24px 80px var(--dialog-shade);
 }
 dialog::backdrop {
-  background: light-dark(#071d1a42, #0008);
+  background: var(--backdrop);
   backdrop-filter: blur(2px);
 }
 fieldset {
   display: grid;
-  gap: 19px;
+  gap: 20px;
   min-width: 0;
 }
 dialog h2 {
@@ -579,7 +605,7 @@ dialog label span {
   margin-left: 4px;
 }
 .task-entry {
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .task-entry summary {
   cursor: pointer;
@@ -607,7 +633,7 @@ dialog label span {
   color: var(--deep);
   background: var(--soft);
   font-weight: 600;
-  padding: 0 10px;
+  padding: 0 8px;
 }
 .actions {
   flex-wrap: wrap;
@@ -617,20 +643,20 @@ textarea {
   display: block;
   border: 1px solid var(--track);
   border-radius: 10px;
-  padding: 11px 12px;
+  padding: 12px 12px;
   width: 100%;
-  margin-top: 7px;
+  margin-top: 8px;
   font-size: 16px;
   font-weight: 400;
 }
 dialog input::file-selector-button {
   cursor: pointer;
   color: var(--mint);
-  margin-right: 10px;
+  margin-right: 8px;
 }
 [role="alert"] {
-  color: light-dark(#a72925, #ffaaa5);
-  padding: 10px;
+  color: var(--error);
+  padding: 8px;
 }
 @media (max-width: 950px) {
   .shell {
@@ -669,7 +695,7 @@ dialog input::file-selector-button {
   nav a,
   nav button {
     font-size: 13px;
-    padding: 0 7px;
+    padding: 0 8px;
   }
   .brand {
     font-size: 22px;
@@ -677,11 +703,11 @@ dialog input::file-selector-button {
   .brand:before {
     width: 18px;
     height: 18px;
-    margin-right: 5px;
+    margin-right: 4px;
   }
   header {
     min-height: 50px;
-    padding: 6px 10px;
+    padding: 8px 8px;
   }
   .heading {
     flex-wrap: wrap;
@@ -701,7 +727,7 @@ dialog input::file-selector-button {
     padding: 16px 12px;
   }
   .panel {
-    padding: 14px 11px;
+    padding: 16px 12px;
   }
   .project-link {
     display: grid;
@@ -732,7 +758,7 @@ dialog input::file-selector-button {
   .tabs {
     display: grid;
     grid-template-columns: 1fr 1.4fr 1fr;
-    gap: 3px;
+    gap: 4px;
     margin: 0 0 12px;
   }
   .tabs button {
@@ -767,7 +793,7 @@ dialog input::file-selector-button {
     max-width: 100%;
     margin: auto 0 0;
     border-radius: 24px 24px 0 0;
-    padding: 12px 19px max(24px, env(safe-area-inset-bottom));
+    padding: 12px 20px max(24px, env(safe-area-inset-bottom));
   }
   dialog:before {
     content: "";
@@ -776,7 +802,7 @@ dialog input::file-selector-button {
     height: 4px;
     border-radius: 4px;
     background: var(--line);
-    margin: 0 auto 19px;
+    margin: 0 auto 20px;
   }
   dialog fieldset > div:last-child button {
     flex: 1;
@@ -804,7 +830,7 @@ dialog input::file-selector-button {
   }
   nav a,
   nav button {
-    padding: 0 5px;
+    padding: 0 4px;
   }
 }
 .switcher,
@@ -817,13 +843,13 @@ dialog input::file-selector-button {
 }
 .switcher {
   background: var(--line);
-  padding: 3px;
+  padding: 4px;
   border-radius: 13px;
 }
 .switcher button {
   transition: none;
   min-height: 36px;
-  padding: 0 14px;
+  padding: 0 16px;
 }
 .switcher [aria-pressed="true"] {
   background: var(--paper);
@@ -832,9 +858,9 @@ dialog input::file-selector-button {
 }
 .guide {
   background: var(--paper);
-  padding: 6px 8px 6px 16px;
+  padding: 8px 8px 8px 16px;
   border-radius: 14px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   justify-content: space-between;
   color: var(--quiet);
   font-size: 14px;
@@ -936,7 +962,7 @@ dialog summary {
   border-top: 1px solid var(--line);
 }
 .tick {
-  margin-top: -6px;
+  margin-top: -8px;
   justify-content: center;
   width: 44px;
   min-height: 44px;
@@ -954,7 +980,7 @@ dialog summary {
   color: var(--quiet);
 }
 .task-list article p {
-  margin-top: 3px;
+  margin-top: 4px;
 }
 .task-list .actions {
   margin: -4px 0;
@@ -979,8 +1005,8 @@ article[data-state="finished"] .advance {
 .working-label {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: light-dark(#884701, #ffca79);
+  gap: 4px;
+  color: var(--working);
   font-weight: 500;
   font-size: 12px;
 }
@@ -1000,12 +1026,12 @@ article[data-state="finished"] .advance {
 @media (max-width: 720px) {
   .guide {
     align-items: flex-start;
-    padding: 10px;
+    padding: 8px;
   }
   .guide ol {
     align-items: flex-start;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
   }
   .empty-projects .guide ol {
     padding-top: 12px;
@@ -1013,7 +1039,7 @@ article[data-state="finished"] .advance {
   }
   .switcher button {
     min-height: 44px;
-    padding: 0 10px;
+    padding: 0 8px;
   }
   .switcher svg {
     display: none;
@@ -1046,14 +1072,14 @@ article[data-state="finished"] .advance {
 }
 .lanes {
   align-items: stretch;
-  gap: 14px;
+  gap: 16px;
 }
 .lanes section,
 .tabs button {
-  --tone: light-dark(#4162a3, #a4b7dc);
+  --tone: var(--planned);
 }
 .lanes section {
-  background: light-dark(#edf1f0, #191a1f);
+  background: var(--lane);
   border: 1px solid var(--edge);
   padding: 12px;
   border-radius: 18px;
@@ -1075,7 +1101,7 @@ article[data-state="finished"] .advance {
   padding: 16px;
   box-shadow:
     0 0 0 1px var(--edge),
-    0 1px 2px #00000008;
+    0 1px 2px var(--lane-shade);
   border-radius: 12px;
 }
 .lanes article:last-child {
@@ -1091,8 +1117,8 @@ article[data-state="finished"] .advance {
   margin-left: -4px;
 }
 .lanes .actions {
-  margin: 14px -5px -5px;
-  gap: 3px;
+  margin: 16px -4px -4px;
+  gap: 4px;
 }
 .lanes .actions .advance {
   padding: 0 12px;
@@ -1119,7 +1145,7 @@ article[data-state="working"] .actions .advance {
 }
 .lane-help {
   text-align: center;
-  padding: 28px 10px;
+  padding: 28px 8px;
   border: 1px dashed var(--track);
   border-radius: 12px;
 }
@@ -1134,10 +1160,10 @@ article[data-state="working"] .actions .advance {
   gap: 4px;
   background: var(--ink);
   color: var(--paper);
-  padding: 6px 6px 6px 18px;
+  padding: 8px 8px 8px 16px;
   border-radius: 16px;
   font-size: 14px;
-  box-shadow: 0 6px 22px #0002;
+  box-shadow: 0 6px 22px var(--notice-shade);
   width: max-content;
   max-width: calc(100% - 24px);
 }
@@ -1168,7 +1194,7 @@ main:has(.move-notice) {
     article:not([data-dragging]):not([data-insert]):is(:hover, :focus-within) {
     box-shadow:
       0 0 0 1px var(--track),
-      0 3px 8px light-dark(#101a1814, transparent);
+      0 3px 8px var(--hover-shade);
   }
 }
 @media (pointer: coarse), (max-width: 720px) {
@@ -1199,14 +1225,14 @@ main:has(.move-notice) {
     padding-left: 12px;
   }
   .move-notice button {
-    padding: 0 7px;
+    padding: 0 8px;
   }
 }
 
 .details-fields,
 .filters {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 .details-fields {
@@ -1237,12 +1263,12 @@ main:has(.move-notice) {
 .field-pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(138px, 100%), 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 .details-fields label {
   display: grid;
   min-width: 0;
-  gap: 5px;
+  gap: 4px;
 }
 .details-fields input:not([type="hidden"]),
 select,
@@ -1254,7 +1280,7 @@ select,
   min-width: 0;
   width: 100%;
   height: 42px;
-  padding: 0 10px;
+  padding: 0 8px;
   font-size: 15px;
   font-weight: 400;
   margin: 0;
@@ -1288,7 +1314,7 @@ select,
   background: var(--soft);
 }
 .filters {
-  margin: 14px 0;
+  margin: 16px 0;
 }
 .filter-row label {
   color: var(--quiet);
@@ -1342,7 +1368,7 @@ select,
 }
 .chips [data-priority="Urgent"],
 .chips .late {
-  color: light-dark(#b63245, #eba1aa);
+  color: var(--late);
 }
 .checklist summary {
   margin-top: 4px;
@@ -1356,7 +1382,7 @@ select,
 }
 .checklist label {
   font-size: 14px;
-  padding: 5px 0;
+  padding: 4px 0;
   cursor: pointer;
 }
 .checklist label:has(:checked) {
@@ -1381,7 +1407,7 @@ dialog:has(.details-fields) fieldset {
 .tools {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(175px, 26%);
-  gap: 10px;
+  gap: 8px;
   margin: 16px 0;
   align-items: start;
 }
@@ -1456,10 +1482,7 @@ kbd {
     border-radius: 5px;
     background: var(--soft);
     color: var(--quiet);
-    font:
-      500 13px/1 "IBM Plex Sans Variable",
-      system-ui,
-      sans-serif;
+    font: 500 13px/1 var(--body-font);
     pointer-events: none;
   }
 }
@@ -1476,7 +1499,7 @@ kbd {
   grid-row: auto;
 }
 .task-entry[data-open="true"] {
-  padding: 10px;
+  padding: 8px;
 }
 .tools:has([data-open="true"]) .filter-row {
   grid-column: 1/-1;
@@ -1494,7 +1517,7 @@ kbd {
 }
 .composer-actions {
   justify-content: flex-end;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 .task-title {
   display: inline;
@@ -1517,7 +1540,7 @@ article[data-task] {
   margin-bottom: 8px;
 }
 .lanes .actions {
-  margin: 8px -4px -5px;
+  margin: 8px -4px -4px;
 }
 .lanes .actions button {
   min-height: 34px;
@@ -1549,7 +1572,7 @@ article[data-task] {
 }
 .project-stats .late,
 .deadline .late {
-  color: light-dark(#b63245, #eba1aa);
+  color: var(--late);
 }
 .project-stats .next-date {
   color: var(--ink);
@@ -1577,13 +1600,13 @@ article[data-task] {
   }
   dialog.editor::backdrop {
     backdrop-filter: none;
-    background: #06191132;
+    background: var(--editor-scrim);
   }
   .editor fieldset > div:last-child {
     position: sticky;
     bottom: 0;
     background: var(--paper);
-    padding: 10px 0;
+    padding: 8px 0;
   }
 }
 @media (max-width: 1020px) {
@@ -1600,7 +1623,7 @@ article[data-task] {
     gap: 8px;
   }
   .lanes article[data-task] {
-    padding: 10px;
+    padding: 8px;
   }
 }
 @media (max-width: 720px) {
@@ -1620,7 +1643,7 @@ article[data-task] {
     border-radius: 20px 20px 0 0;
     box-shadow:
       var(--floating),
-      0 0 0 100vmax #06191160;
+      0 0 0 100vmax var(--menu-scrim);
     padding: 16px 8px max(12px, env(safe-area-inset-bottom));
     animation: reveal 320ms var(--ease);
   }
@@ -1668,7 +1691,7 @@ article[data-task] {
   padding: 0 4px;
 }
 .composer-head {
-  padding-left: 6px;
+  padding-left: 8px;
 }
 @media (max-width: 420px) {
   .filter-row label {
@@ -1733,7 +1756,7 @@ dialog input[required] {
   flex: none;
 }
 .project-header + main {
-  padding-top: 18px;
+  padding-top: 16px;
 }
 .project-header + main .description {
   margin: 0 0 12px;
@@ -1768,12 +1791,12 @@ nav button {
   padding-top: 16px;
 }
 .recent-projects small {
-  margin: 0 10px 8px;
+  margin: 0 8px 8px;
 }
 .recent-projects a {
   width: 100%;
   gap: 8px;
-  padding-block: 6px;
+  padding-block: 8px;
 }
 .recent-projects a > span:last-child {
   overflow: hidden;
@@ -1818,7 +1841,7 @@ nav button {
   }
   .compact .collapse-sidebar {
     position: static;
-    margin-bottom: 22px;
+    margin-bottom: 24px;
   }
   .compact nav a > span:not(.symbol),
   .compact nav button span,
@@ -1864,7 +1887,7 @@ nav button {
   nav a,
   .brand,
   nav button {
-    padding-inline: 5px;
+    padding-inline: 4px;
   }
   nav a:not(.brand) svg {
     display: block;
@@ -1905,7 +1928,7 @@ nav button {
   }
   .featured .meter {
     height: 4px;
-    margin: 3px 0;
+    margin: 4px 0;
   }
   .tools {
     margin: 8px 0;
@@ -1921,20 +1944,20 @@ nav button {
   }
   .tools .filter-row label {
     flex: 1 1 0;
-    padding: 0 7px;
+    padding: 0 8px;
     gap: 4px;
   }
   .tools .filter-row button {
     flex: none;
     font-size: 13px;
     gap: 4px;
-    padding: 0 6px;
+    padding: 0 8px;
   }
   .tools .filter-row select {
     flex: none;
     width: 72px;
     font-size: 13px;
-    padding: 0 3px;
+    padding: 0 4px;
   }
   .filter-row input {
     font-size: 16px;
@@ -1954,7 +1977,7 @@ nav button {
     display: none;
   }
   .project-header .switcher button {
-    padding-inline: 6px;
+    padding-inline: 8px;
   }
 }
 /* Hold confirmation */
@@ -1972,7 +1995,7 @@ nav button {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: #790f1a;
+  background: var(--hold-fill);
   transform: scaleX(0);
   transform-origin: left;
 }
@@ -1983,7 +2006,7 @@ nav button {
   animation-fill-mode: forwards;
 }
 .hold-delete[data-holding="true"] {
-  background: #b33137;
+  background: var(--danger);
 }
 @keyframes hold {
   to {
@@ -1996,7 +2019,7 @@ dialog:has(.hold-delete) fieldset > div:last-child {
 }
 dialog:has(.hold-delete) .hold-delete {
   flex: 0 0 auto;
-  padding: 0 14px;
+  padding: 0 16px;
 }
 @media (prefers-reduced-motion: no-preference) {
   :root,
@@ -2042,7 +2065,7 @@ dialog:has(.hold-delete) .hold-delete {
     transition: none !important;
   }
   .hold-delete[data-holding="true"]:before {
-    animation-timing-function: steps(3);
+    animation-timing-function: steps(2);
   }
 }
 @keyframes enter {
@@ -2063,14 +2086,14 @@ dialog:has(.hold-delete) .hold-delete {
 }
 
 [data-theme="dark"] .primary {
-  background: #356957;
-  color: #f2f7f5;
+  background: var(--primary-dark);
+  color: var(--on-primary-dark);
 }
 [data-theme="dark"] .primary:hover {
-  background: #3d7261;
+  background: var(--primary-dark-hover);
 }
 [data-theme="dark"] .move-notice {
-  background: #363940;
+  background: var(--notice-dark);
   color: var(--ink);
   box-shadow: var(--floating);
 }
@@ -2098,10 +2121,10 @@ dialog:has(.hold-delete) .hold-delete {
   width: fit-content;
 }
 .description p {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 .popup .delete-link {
-  color: light-dark(#ab3443, #eba1aa);
+  color: var(--destructive-text);
 }
 article[data-task] p {
   display: -webkit-box;
@@ -2110,20 +2133,20 @@ article[data-task] p {
   overflow: hidden;
 }
 .lanes .actions {
-  margin-top: 3px;
+  margin-top: 4px;
 }
 .lanes .chips {
   margin-top: 8px;
 }
 .lanes .checklist summary {
-  margin-top: 5px;
+  margin-top: 4px;
 }
 @media (min-width: 721px) {
   .lanes article[data-task] {
     position: relative;
   }
   .lanes article h3 {
-    padding-right: 30px;
+    padding-right: 32px;
   }
   .lanes .actions > .relative:last-child {
     position: absolute;
@@ -2199,6 +2222,34 @@ article[data-task] p {
     gap: 4px;
   }
   .tabs {
-    margin-bottom: 6px;
+    margin-bottom: 8px;
   }
+}
+
+.save-notice:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: fixed;
+  z-index: 4;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(400px, calc(100% - 32px));
+  padding: 12px 16px;
+  background: var(--paper);
+  color: var(--deep);
+  box-shadow: var(--floating);
+  font-size: var(--body-size);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.save-notice span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.shell:has(.move-notice) .save-notice {
+  bottom: 112px;
 }

@@ -174,6 +174,8 @@ test("theme persistence, draft protection and pointer hold", async ({
   await click("Manage Draft");
   await click("Delete task");
   const hold = page.locator(".hold-delete");
+  await expect(hold).toHaveCSS("animation-duration", "2s");
+  await expect(page.getByRole("dialog")).toContainText("Hold for 2 seconds");
   await hold.hover();
   await page.mouse.down();
   await expect(hold).toHaveAttribute("data-holding", "true");
@@ -207,6 +209,8 @@ test("project deletion requires a full hold and undo recovers tasks", async ({
   await click("Delete project");
   await expect(page.getByRole("dialog")).toContainText("1 task");
   const hold = page.locator(".hold-delete");
+  await expect(hold).toHaveCSS("animation-duration", "2s");
+  await expect(page.getByRole("dialog")).toContainText("Hold for 2 seconds");
   await hold.click();
   await expect(page.locator("article")).toHaveCount(1);
   await hold.focus();

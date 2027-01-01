@@ -1,4 +1,4 @@
-import { HoldDelete } from "./HoldDelete";
+import { HoldDelete, holdSeconds } from "./HoldDelete";
 import { DetailsFields, readDetails } from "./TaskDetails";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { DatabaseBackup, FolderPlus, ListPlus, Trash2, X } from "lucide-react";
@@ -58,18 +58,20 @@ export type Action =
 export function Dialog({
   action,
   onRemoved,
+  onQuickSave,
   projects,
   close,
 }: {
   action: Action;
   projects: Project[];
+  onQuickSave: (project: string) => void;
   onRemoved: (board: BoardRecord) => void;
   close: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const dirty = useRef(false);
   function dismiss() {
-    if (!busy && (!dirty.current || window.confirm("Discard unsaved changes?")))
+    const dirty = ref.current?.querySelector("form[data-dirty]");
+    if (!busy && (!dirty || window.confirm("Discard unsaved changes?")))
       close();
   }
   const [busy, setBusy] = useState(false);
@@ -131,13 +133,18 @@ export function Dialog({
       }
       case "quick": {
         const form = new FormData(ref.current!.querySelector("form")!);
+        const destination = projects.find(
+          (p) => p.id === form.get("destination"),
+        );
+        if (!destination) throw Error("Choose an active project.");
         await saveTask(
-          String(form.get("destination")),
+          destination.id,
           name,
           description.trim(),
           undefined,
           readDetails(form),
         );
+        onQuickSave(destination.name);
         return;
       }
       case "task":
@@ -183,7 +190,7 @@ export function Dialog({
     fields = (
       <>
         <p>
-          Hold for 3 seconds to delete <strong>“{name}”</strong> and{" "}
+          Hold for {holdSeconds} seconds to delete <strong>“{name}”</strong> and{" "}
           {tasks.length} {tasks.length === 1 ? "task" : "tasks"}, including all
           subtasks.
         </p>
@@ -198,8 +205,8 @@ export function Dialog({
     submit = "Delete task";
     fields = (
       <p>
-        Hold for 3 seconds to delete <strong>“{action.task.title}”</strong>.
-        Release early to cancel.
+        Hold for {holdSeconds} seconds to delete{" "}
+        <strong>“{action.task.title}”</strong>. Release early to cancel.
       </p>
     );
   } else if (action.kind === "backup") {
@@ -306,17 +313,17 @@ export function Dialog({
       }}
     >
       <form
-        onChange={() => {
-          if (action.kind === "quick")
-            ref.current!.querySelector("form")!.dataset.dirty = "true";
-          if (action.kind === "project" || action.kind === "task") {
-            dirty.current = true;
-            ref.current!.querySelector("form")!.dataset.dirty = "true";
+        onChange={(e) => {
+          if (
+            action.kind === "quick" ||
+            action.kind === "project" ||
+            action.kind === "task"
+          ) {
+            e.currentTarget.dataset.dirty = "true";
           }
         }}
         onClick={(e) => {
           if ((e.target as HTMLElement).closest(".sub-row button")) {
-            dirty.current = true;
             e.currentTarget.dataset.dirty = "true";
           }
         }}

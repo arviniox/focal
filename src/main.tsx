@@ -1376,6 +1376,12 @@ function App() {
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
+  const [saved, setSaved] = useState<{ project: string }>();
+  useEffect(() => {
+    if (!saved) return;
+    const timer = window.setTimeout(() => setSaved(undefined), 4000);
+    return () => window.clearTimeout(timer);
+  }, [saved]);
   const [hash, setHash] = useState(location.hash);
   const [action, setAction] = useState<Action>();
   const [error, setError] = useState("");
@@ -1389,6 +1395,7 @@ function App() {
         return;
       }
       setPicker(undefined);
+      setSaved(undefined);
       setHash(location.hash);
       setAction(undefined);
       setError("");
@@ -1448,6 +1455,7 @@ function App() {
   }, []);
   const active = data?.projects.filter((p) => !p.archived) ?? [];
   function quick() {
+    setSaved(undefined);
     if (!active.length) {
       setAction({ kind: "project" });
       return;
@@ -1650,6 +1658,16 @@ function App() {
           </button>
         </div>
       )}
+      <div role="status" className="save-notice">
+        {saved && (
+          <>
+            <CheckCircle2 aria-hidden="true" />
+            <span>
+              Task added to <strong>{saved.project}</strong>
+            </span>
+          </>
+        )}
+      </div>
       {picker && (
         <FocusPicker
           data={data}
@@ -1661,6 +1679,7 @@ function App() {
         <Dialog
           projects={active}
           action={action}
+          onQuickSave={(project) => setSaved({ project })}
           onRemoved={(board) => {
             document
               .querySelector(".task-entry")

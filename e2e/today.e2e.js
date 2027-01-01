@@ -152,3 +152,78 @@ test("upgrade 1.4 boards, cross midnight and keep the original deadline", async 
   await page.locator(".my-focus .day-title").click();
   await expect(page.getByLabel("Due date")).toHaveValue("2027-01-01");
 });
+
+test("Quick Add protects drafts and confirms an undated save", async ({
+  page,
+}) => {
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  await page.goto("./");
+  await button("New project").click();
+  await page.getByLabel("Project name").fill("Studio");
+  await button("Create project").click();
+  await page.getByRole("link", { name: "Today", exact: true }).click();
+  await button("New task").click();
+  const title = page.getByLabel("Task title");
+  await title.fill("Undated");
+  page.once("dialog", (d) => d.dismiss());
+  await button("Close").click();
+  await expect(title).toHaveValue("Undated");
+  await title.press("Enter");
+  await expect(
+    page.getByRole("status").filter({ hasText: "Task added to Studio" }),
+  ).toBeVisible();
+  await button("Choose tasks").click();
+  await expect(page.locator(".choices button")).toContainText("Undated");
+  await button("Cancel").click();
+  await button("New task").click();
+  await page.locator("dialog summary").click();
+  await page.getByLabel("Description", { exact: true }).fill("Discard this");
+  page.once("dialog", (d) => d.accept());
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog")).toHaveCount(0);
+  await expect(page.locator(".save-notice")).toBeEmpty();
+});
+
+test("focus replacement keeps keyboard focus and recovers when another tab finishes the candidate", async ({
+  page,
+  context,
+}) => {
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  await page.goto("./");
+  await button("New project").click();
+  await page.getByLabel("Project name").fill("Studio");
+  await button("Create project").click();
+  await page.getByRole("link", { name: "Today", exact: true }).click();
+  for (const title of ["One", "Two", "Three", "Four", "Five"]) {
+    await button("New task").click();
+    await page.getByLabel("Task title").fill(title);
+    await page.getByLabel("Due date").fill("2020-01-01");
+    await page.getByLabel("Task title").press("Enter");
+    await expect(page.locator("dialog")).toHaveCount(0);
+  }
+  for (const title of ["One", "Two", "Three"])
+    await button("Add to focus: " + title).click();
+  const other = await context.newPage();
+  await other.goto("./");
+  await page.bringToFront();
+  await button("Replace a task").click();
+  const search = page.getByLabel("Search open tasks");
+  await search.fill("Four");
+  await search.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".choices button").first()).toBeFocused();
+  await other.bringToFront();
+  await other.getByRole("button", { name: "Finish Four", exact: true }).click();
+  await expect(other.locator(".completed-day")).toContainText(
+    "1 completed today",
+  );
+  await page.bringToFront();
+  await expect(search).toBeFocused();
+  await expect(page.getByRole("alert")).toContainText("no longer open");
+  await expect(page.locator(".my-focus")).toContainText("3 / 3");
+  await page.locator(".choices button").filter({ hasText: "Five" }).click();
+  await expect(page.locator(".choices button").first()).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".my-focus")).toContainText("Five");
+  await expect(page.locator(".my-focus")).not.toContainText("One");
+});

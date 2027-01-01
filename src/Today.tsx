@@ -73,11 +73,25 @@ export function FocusPicker({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [query, search] = useState("");
-  const [selected, choose] = useState(candidate);
+  const [selectedId, choose] = useState(candidate?.id);
   const [error, fail] = useState("");
   const [busy, setBusy] = useState(false);
   const { projects, focus, open } = daily(data);
-  const replacing = !!selected && focus.length === 3;
+  const selected = open.find((t) => t.id === selectedId);
+  const replacing =
+    !!selected && !focus.includes(selected) && focus.length === 3;
+  // A second tab can finish the candidate, select it or free a slot.
+  if (selectedId && !replacing) {
+    choose(undefined);
+    search("");
+    fail(
+      !selected
+        ? "That task is no longer open. Choose another task."
+        : focus.includes(selected)
+          ? "That task is already in focus."
+          : "A focus slot opened. Choose a task to add.",
+    );
+  }
   const options = replacing
     ? focus
     : open.filter(
@@ -90,12 +104,15 @@ export function FocusPicker({
   useLayoutEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
-    dialog.querySelector("input")?.focus();
     return () => dialog.close();
   }, []);
+  useLayoutEffect(() => {
+    const target = replacing ? ".choices button" : "input";
+    ref.current?.querySelector<HTMLElement>(target)?.focus();
+  }, [replacing]);
   async function pick(task: Task) {
     if (!replacing && focus.length === 3) {
-      choose(task);
+      choose(task.id);
       fail("");
       return;
     }

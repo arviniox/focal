@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Focal — Project & Task Manager",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "minimum_chrome_version": "123",
   "description": "Track project progress and manage Focal tasks alongside your current page.",
   "icons": {
