@@ -603,7 +603,7 @@ dialog label span {
 }
 .actions .advance {
   margin-left: auto;
-  color: var(--mint);
+  color: var(--deep);
   background: var(--soft);
   font-weight: 600;
   padding: 0 10px;
@@ -1101,7 +1101,7 @@ article[data-state="finished"] .advance {
   background: transparent;
 }
 article[data-state="working"] .actions .advance {
-  color: var(--mint);
+  color: var(--deep);
   background: color-mix(in srgb, var(--mint) 10%, var(--paper));
 }
 .lanes [data-dragging] {
@@ -1347,7 +1347,7 @@ select,
 .checklist summary {
   margin-top: 4px;
   cursor: pointer;
-  color: var(--mint);
+  color: var(--deep);
   width: fit-content;
   min-height: 36px;
 }
@@ -1507,7 +1507,7 @@ kbd {
 }
 .task-title:hover {
   background: transparent;
-  color: var(--mint);
+  color: var(--deep);
 }
 article[data-task] {
   cursor: pointer;
