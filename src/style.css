@@ -154,6 +154,7 @@ nav button {
 }
 .brand:before {
   content: "";
+  flex-shrink: 0;
   width: 22px;
   height: 22px;
   margin-right: 8px;
@@ -798,7 +799,6 @@ dialog input::file-selector-button {
   .percent {
     grid-column: 1;
   }
-  .brand:before,
   .project-link .symbol {
     display: none;
   }

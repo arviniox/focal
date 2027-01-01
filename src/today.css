@@ -293,18 +293,37 @@ nav button:not(.collapse-sidebar) {
     padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   }
 }
-@media (max-width: 390px) {
-  nav:has([aria-keyshortcuts]) .brand {
-    display: none;
-  }
-  nav:has([aria-keyshortcuts]) {
-    justify-content: space-between;
+@media (max-width: 400px) {
+  nav {
+    gap: 0;
   }
   nav .brand {
-    font-size: 21px;
+    flex: none;
+    padding-inline: 2px;
+    font-size: 19px;
   }
-  nav .brand:before {
-    display: none;
+}
+@media (max-width: 364px) {
+  nav:has([aria-keyshortcuts]) {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(44px, 1fr));
+    justify-items: center;
+  }
+  nav:has([aria-keyshortcuts]) .brand {
+    grid-column: 1 / -1;
+    margin: auto;
+  }
+}
+@media (max-width: 319px) {
+  nav {
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+  }
+  nav .brand {
+    width: 100%;
+  }
+  nav:has([aria-keyshortcuts]) {
+    display: flex;
   }
 }
 .today :focus-visible,

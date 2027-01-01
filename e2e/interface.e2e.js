@@ -213,3 +213,34 @@ test("persistent profile survives browser exit and database upgrade", async ({
     await second.close();
   }
 });
+
+test("narrow navigation keeps the logo beside the wordmark", async ({
+  page,
+}) => {
+  await page.goto("./?panel=1");
+  const brand = page.locator("nav .brand");
+  async function checkBrand() {
+    for (const width of [320, 360, 365, 390, 401]) {
+      await page.setViewportSize({ width, height: 700 });
+      await expect(brand.locator("span")).toBeVisible();
+      expect(
+        await brand.evaluate((el) => {
+          const icon = globalThis.getComputedStyle(el, "::before");
+          return (
+            icon.display !== "none" &&
+            icon.backgroundImage !== "none" &&
+            parseFloat(icon.width) > 0 &&
+            el.parentElement.scrollWidth <= el.parentElement.clientWidth
+          );
+        }),
+      ).toBe(true);
+    }
+  }
+  await checkBrand();
+  await page.getByRole("button", { name: "New project" }).click();
+  await page.getByLabel("Project name").fill("Example");
+  await page.getByRole("button", { name: "Create project" }).click();
+  await page.locator("header a").click();
+  await expect(page.locator("nav [aria-keyshortcuts]")).toBeVisible();
+  await checkBrand();
+});

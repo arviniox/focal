@@ -64,7 +64,7 @@ Both views show the same tasks. Focal remembers your last view across projects i
 
 The side panel opens the published Focal site alongside your current tab. The panel and website share projects in the same Chrome profile. Both need an internet connection to start.
 
-[Download the v1.5.0 ZIP](https://github.com/arviniox/focal/releases/download/v1.5.0/focal-extension-1.5.0.zip) · [Release notes](RELEASE.md) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
+[Download the v1.5.1 ZIP](https://github.com/arviniox/focal/releases/download/v1.5.1/focal-extension-1.5.1.zip) · [Release notes](RELEASE.md) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
 
 ### Install in desktop Chrome 123 or later
 

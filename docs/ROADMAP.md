@@ -4,7 +4,7 @@
 
 Focal helps independent developers, freelancers and students choose their next task. Each release must keep the core workflow local, usable without an account and independent of external services.
 
-- **Current release** [1.5.0](RELEASE.md)
+- **Current release** [1.5.1](RELEASE.md)
 - **Requirements** [1.5 — Focus](PRD.md#15--focus)
 
 Later milestones describe the proposed sequence through 2.0. Explorations require a separate decision before implementation. No release dates are committed.

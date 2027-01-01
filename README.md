@@ -7,7 +7,7 @@
 **A personal project tracker that saves your work in your browser. No account required.**
 
 [![Open Focal](https://img.shields.io/badge/Open_Focal-006452?style=for-the-badge)](https://arviniox.github.io/focal/)
-[![Download Chrome extension (ZIP)](https://img.shields.io/badge/Download_Chrome_extension-123F38?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/arviniox/focal/releases/download/v1.5.0/focal-extension-1.5.0.zip)
+[![Download Chrome extension (ZIP)](https://img.shields.io/badge/Download_Chrome_extension-123F38?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/arviniox/focal/releases/download/v1.5.1/focal-extension-1.5.1.zip)
 
 [User guide](docs/GUIDE.md) · [Install the extension](docs/GUIDE.md#chrome-side-panel) · [Release notes](docs/RELEASE.md) · [Report an issue](https://github.com/arviniox/focal/issues/new/choose)
 
