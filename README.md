@@ -7,17 +7,17 @@
 **A personal project tracker that saves your work in your browser. No account required.**
 
 [![Open Focal](https://img.shields.io/badge/Open_Focal-006452?style=for-the-badge)](https://arviniox.github.io/focal/)
-[![Download Chrome and Edge extension (ZIP)](https://img.shields.io/badge/Chrome_%26_Edge_extension-123F38?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/arviniox/focal/releases/download/v1.5.3/focal-extension-1.5.3.zip)
+[![Download Chrome and Edge extension (ZIP)](https://img.shields.io/badge/Chrome_%26_Edge_extension-123F38?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/arviniox/focal/releases/download/v1.5.4/focal-extension-1.5.4.zip)
 
 [User guide](docs/GUIDE.md) · [Install the extension](docs/GUIDE.md#chrome-side-panel) · [Release notes](docs/RELEASE.md) · [Report an issue](https://github.com/arviniox/focal/issues/new/choose)
 
 </div>
 
-## What’s new in [Focal 1.5.3](https://github.com/arviniox/focal/releases/tag/v1.5.3)
+## What’s new in [Focal 1.5.4](https://github.com/arviniox/focal/releases/tag/v1.5.4)
 
-- **Chrome and Edge** use the same [extension ZIP](https://github.com/arviniox/focal/releases/download/v1.5.3/focal-extension-1.5.3.zip). Pin Focal to keep your tasks beside the current tab.
-- **Startup** shows a focus animation, followed by a skeleton layout only when local data takes longer to load. Both respect reduced motion.
-- **Navigation** keeps the Focal logo in place when switching tabs, including in narrow panels.
+- **Side panel** keeps Today, Projects and Archive in place and remembers your last tab. Quick Add sits beside the other tools.
+- **Overdue badge** shows how many unfinished tasks are past due across active projects. It updates whenever Focal is open.
+- **Right-to-left text** follows the direction of your project names, task titles and descriptions.
 
 ## Plan your day with Focal
 
@@ -67,7 +67,7 @@ Keep **Today** beside your current tab. Start a task on the web and continue its
   <img src="docs/panel-light.png" width="320" alt="Focal icon beside the wordmark in a narrow panel, with the Fix login redirect checklist open.">
 </picture>
 
-**Already using the panel?** Save any open form, then choose **Reload** in the panel footer to load the latest version. [Install or update the extension](docs/GUIDE.md#chrome-side-panel)
+**Already using the panel?** For the toolbar badge, update the extension files and reload Focal from your browser’s extensions page. [Install or update the extension](docs/GUIDE.md#chrome-side-panel)
 
 ## Where your work lives
 

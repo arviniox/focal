@@ -300,19 +300,6 @@ nav button:not(.collapse-sidebar) {
     flex-wrap: wrap;
   }
 }
-@media (max-width: 400px) {
-  nav {
-    gap: 0;
-    justify-content: space-evenly;
-  }
-  nav .brand {
-    flex: 0 0 100%;
-    justify-content: center;
-    margin: 0;
-    padding-inline: 2px;
-    font-size: 19px;
-  }
-}
 .today :focus-visible,
 .focus-picker :focus-visible,
 .quick :focus-visible {
@@ -485,5 +472,119 @@ nav button:not(.collapse-sidebar) {
 @keyframes placeholder-breathe {
   50% {
     opacity: 0.42;
+  }
+}
+
+/* Keep single-row navigation stable when the page has its own action. */
+nav .quick-slot {
+  flex: 0 0 44px;
+}
+@media (max-width: 950px) {
+  nav .quick-slot,
+  .skeleton nav > i {
+    width: 44px;
+    height: 44px;
+  }
+}
+nav [data-tip] {
+  position: relative;
+}
+nav [data-tip]::after {
+  content: attr(data-tip);
+  display: none;
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: var(--floating);
+  border-radius: 8px;
+  font: 500 var(--meta-size)/1.5 var(--body-font);
+  letter-spacing: normal;
+}
+nav :is(.theme-control, button:last-child)[data-tip]::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+@media (max-width: 950px) {
+  nav [data-tip]:focus-visible::after {
+    display: block;
+  }
+}
+@media (max-width: 950px) and (hover: hover) {
+  nav [data-tip]:hover::after {
+    display: block;
+  }
+}
+/* In a narrow panel the tools sit beside the wordmark, above three equal tabs.
+   Override compact.css from older extension installs as well. */
+@media (max-width: 720px) {
+  #root .shell nav {
+    gap: 0;
+    padding: 4px;
+  }
+  #root .shell nav .brand {
+    flex: 1 0 calc(100% - 132px);
+    justify-content: flex-start;
+    margin: 0;
+    padding-inline: 8px;
+    font-size: 21px;
+  }
+  nav .quick-slot,
+  #root nav a[data-tip]::after {
+    display: none;
+  }
+  nav a:not(.brand) {
+    order: 1;
+    flex: 1 0 30%;
+    gap: 4px;
+    padding-inline: 0;
+    margin-top: 4px;
+    font-size: var(--meta-size);
+    font-weight: 500;
+  }
+  nav a:not(.brand) span {
+    display: inline;
+  }
+  nav a:not(.brand) svg {
+    width: 16px;
+    height: 16px;
+  }
+  nav a[aria-current] {
+    background: color-mix(in srgb, var(--mint) 12%, var(--paper));
+  }
+}
+@media (min-width: 951px) {
+  .compact nav [data-tip]::after {
+    top: 50%;
+    left: calc(100% + 8px);
+    right: auto;
+    transform: translateY(-50%);
+  }
+  .compact nav [data-tip]:is(:hover, :focus-visible)::after {
+    display: block;
+  }
+}
+.task-title[dir],
+.day-title > span[dir],
+.project-link b[dir],
+input[dir],
+textarea[dir],
+p[dir] {
+  text-align: start;
+}
+.project-link b[dir],
+.day-title > span[dir] {
+  display: block;
+}
+@media (max-width: 550px) {
+  .day-title > span[dir] {
+    display: -webkit-box;
   }
 }

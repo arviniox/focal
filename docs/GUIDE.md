@@ -66,20 +66,22 @@ Both views show the same tasks. Focal remembers your last view across projects i
 
 The side panel opens the published Focal site alongside your current tab. The panel and website share projects in the same browser profile. Chrome and Edge keep separate data. Use [export and restore](#local-data-and-recovery) to transfer projects. Both need an internet connection to start.
 
-[Download the v1.5.3 ZIP](https://github.com/arviniox/focal/releases/download/v1.5.3/focal-extension-1.5.3.zip) · [Release notes](RELEASE.md) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
+[Download the v1.5.4 ZIP](https://github.com/arviniox/focal/releases/download/v1.5.4/focal-extension-1.5.4.zip) · [Release notes](RELEASE.md) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
 
 ### Install on desktop Chrome 123+ or Microsoft Edge 123+
 
 1. Extract the ZIP to a permanent folder. If you cloned this repository, you can use the [extension](../extension/) folder directly without a build.
 2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge, enable **Developer mode** and choose **Load unpacked**. Select the folder containing `manifest.json`.
 3. Allow access to `https://arviniox.github.io` so the panel can share the site's storage. Focal requests no tab or browsing history access.
-4. Pin Focal and click its toolbar icon to open **Today** or create your first project.
+4. Pin Focal and click its toolbar icon. The panel remembers Today, Projects or Archive. Closing it inside a project returns you to Projects next time.
 
-If the panel fails to load, check your connection and site access, then choose **Retry**. The panel's **Reload** button returns to the start screen and discards unsaved form entries.
+The badge counts overdue open tasks in active projects, including My Focus. It clears at zero and displays **99+** above 99. It shows the last known count while both the site and panel are closed.
+
+If the panel fails to load, check your connection and site access, then choose **Retry**. The panel's **Reload** button reopens the last tab and discards unsaved form entries.
 
 ### Update an existing installation
 
-To load the latest published changes, save any open form and choose **Reload** in the panel footer. The panel loads the updated website. At narrow widths, the Focal icon and name stay together while the buttons can move to a second row.
+To load the latest published changes, save any open form and choose **Reload** in the panel footer. The panel loads the updated website. Open **Local data** to check the web app version. The badge also requires the latest extension files.
 
 To update the installed extension files as well, follow these steps.
 

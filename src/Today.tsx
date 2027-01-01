@@ -156,6 +156,7 @@ export function FocusPicker({
             aria-label="Search open tasks"
             placeholder="Search tasks or projects"
             type="search"
+            dir="auto"
             value={query}
             onChange={(e) => search(e.target.value)}
           />
@@ -166,8 +167,8 @@ export function FocusPicker({
         {options.map((t) => (
           <button key={t.id} disabled={busy} onClick={() => pick(t)}>
             <span>
-              {t.title}
-              <small>{projects.get(t.projectId)?.name}</small>
+              <bdi>{t.title}</bdi>
+              <small dir="auto">{projects.get(t.projectId)?.name}</small>
             </span>
             {replacing ? <Undo2 /> : <Plus />}
           </button>
@@ -195,6 +196,26 @@ export function Today({ data, day, open, write, toggle, pick, quick }: Props) {
     day,
     keepInGroup,
   );
+  const summary = useRef<HTMLElement>(null);
+  const previousCount = useRef(done.length);
+  useEffect(() => {
+    if (
+      done.length > previousCount.current &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      summary.current
+        ?.querySelector("svg")
+        ?.animate(
+          [
+            { transform: "scale(.8)" },
+            { transform: "scale(1.2)" },
+            { transform: "scale(1)" },
+          ],
+          { duration: 320, easing: "ease-out" },
+        );
+    }
+    previousCount.current = done.length;
+  }, [done.length]);
   const reconcile = useEffectEvent(() => {
     if (
       expanded &&
@@ -242,9 +263,9 @@ export function Today({ data, day, open, write, toggle, pick, quick }: Props) {
           <Check />
         </button>
         <button className="day-title" onClick={() => edit(task)}>
-          <span>{task.title}</span>
+          <span dir="auto">{task.title}</span>
           <small>
-            {project.name}
+            <bdi>{project.name}</bdi>
             {!finished && task.due && (
               <span className={late ? "day-late" : ""}>
                 {late ? "Overdue, " : ""}
@@ -322,7 +343,7 @@ export function Today({ data, day, open, write, toggle, pick, quick }: Props) {
             )}
             {active && (
               <div className="work-session">
-                {task.description && <p>{task.description}</p>}
+                {task.description && <p dir="auto">{task.description}</p>}
                 {!!steps.length && (
                   <fieldset>
                     <legend>
@@ -340,7 +361,7 @@ export function Today({ data, day, open, write, toggle, pick, quick }: Props) {
                             write(() => toggleSubtask(task, step.id))
                           }
                         />
-                        <span>{step.title}</span>
+                        <span dir="auto">{step.title}</span>
                       </label>
                     ))}
                   </fieldset>
@@ -435,7 +456,7 @@ export function Today({ data, day, open, write, toggle, pick, quick }: Props) {
           </p>
         )}
         <details className="daily-group completed-day">
-          <summary>
+          <summary ref={summary}>
             <CircleCheck />
             <span aria-live="polite">{done.length} completed today</span>
             {!!done.length && <ChevronDown />}

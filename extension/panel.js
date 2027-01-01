@@ -1,4 +1,4 @@
-/* global document, window, location, navigator */
+/* global chrome, document, window, location, navigator */
 const frame = document.querySelector("iframe");
 const statusBox = document.querySelector("section");
 const heading = document.querySelector("h1");
@@ -26,7 +26,10 @@ if (navigator.onLine) {
     },
     { once: true },
   );
-  frame.src = "https://arviniox.github.io/focal/?panel=1";
+  // A newly installed panel should not reuse the previous release's HTML.
+  frame.src =
+    "https://arviniox.github.io/focal/?panel=1&v=" +
+    chrome.runtime.getManifest().version;
   frame.hidden = false;
 } else failed();
 for (const button of document.querySelectorAll("button")) {

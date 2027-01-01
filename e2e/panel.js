@@ -48,6 +48,8 @@ try {
   await site.getByLabel("Task title").fill("Check sharing");
   await site.getByLabel("Task title").press("Enter");
   await expect(site.getByRole("checkbox")).toBeVisible();
+  const badge = () =>
+    worker.evaluate(() => globalThis.chrome.action.getBadgeText({}));
   await site.getByRole("button", { name: "Manage Check sharing" }).click();
   await site.getByRole("button", { name: "Add to focus" }).click();
   const page = await ctx.newPage();
@@ -60,6 +62,48 @@ try {
     await panel.getByRole("link", { name: "Projects", exact: true }).click();
   }
   await expect(panel.locator(".my-focus")).toContainText("Check sharing");
+  const version = await worker.evaluate(
+    () => globalThis.chrome.runtime.getManifest().version,
+  );
+  await expect(page.locator("iframe")).toHaveAttribute(
+    "src",
+    "https://arviniox.github.io/focal/?panel=1&v=" + version,
+  );
+  for (const width of [320, 360, 384, 400, 401, 450, 560, 720]) {
+    await page.setViewportSize({ width, height: 700 });
+    const logo = panel.locator("nav .brand span");
+    const bar = panel.locator("nav");
+    const initial = await logo.boundingBox();
+    const height = (await bar.boundingBox()).height;
+    const icons = () =>
+      bar
+        .locator(
+          ":scope > a:not(.brand) svg, .theme-control, button:last-child",
+        )
+        .evaluateAll((items) =>
+          items.map((item) => {
+            const { x, y } = item.getBoundingClientRect();
+            return [x, y];
+          }),
+        );
+    const tabs = bar.locator(":scope > a:not(.brand)");
+    await expect(tabs.locator("span:visible")).toHaveCount(3);
+    const widths = await tabs.evaluateAll((items) =>
+      items.map((item) => item.getBoundingClientRect().width),
+    );
+    expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
+    const positions = await icons();
+    for (const name of ["Projects", "Archive", "Today"]) {
+      await panel.getByRole("link", { name, exact: true }).click();
+      await expect(panel.locator("nav [aria-current]")).toHaveAccessibleName(
+        name,
+      );
+      expect(await logo.boundingBox()).toEqual(initial);
+      expect((await bar.boundingBox()).height).toBe(height);
+      expect(await icons()).toEqual(positions);
+    }
+  }
+  await page.setViewportSize({ width: 320, height: 700 });
   await panel.getByRole("button", { name: "Start", exact: true }).click();
   await expect(site.locator(".working-label")).toBeVisible();
   await openProjects();
@@ -71,10 +115,17 @@ try {
   );
   await expect(panel.locator(".percent")).toHaveCSS("grid-row-start", "2");
   await project.click();
+  await site.locator(".task-title").click();
+  await site.getByLabel("Due date").fill("2020-01-01");
+  await site.getByRole("button", { name: "Save changes" }).click();
+  await expect.poll(badge).toBe("1");
   await panel.getByRole("checkbox").click({ timeout: 5000 });
   await expect(site.getByRole("checkbox")).toBeChecked();
+  await expect.poll(badge).toBe("");
   await page.getByRole("button", { name: "Reload" }).click();
-  await openProjects();
+  await expect(
+    panel.getByRole("heading", { name: "Projects", exact: true }),
+  ).toBeVisible();
   await expect(project.locator(".percent")).toHaveText("100%");
   await site.getByLabel("Task title").fill("Review mobile layout");
   await site.getByLabel("Task title").press("Enter");
@@ -97,7 +148,9 @@ try {
   await expect(page.locator("body")).not.toHaveCSS("color", "rgb(0, 0, 0)");
   await ctx.setOffline(false);
   await page.getByRole("button", { name: "Retry" }).click();
-  await openProjects();
+  await expect(
+    panel.getByRole("heading", { name: "Projects", exact: true }),
+  ).toBeVisible();
   await expect(project.locator(".percent")).toHaveText("100%");
 } finally {
   await ctx.close();

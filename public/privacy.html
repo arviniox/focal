@@ -68,7 +68,7 @@
       <p>
         The app stores project and task names, descriptions, IDs, archive flags
         and task status in IndexedDB on arviniox.github.io. It uses local
-        storage to remember your preferred view and guide settings. It uses
+        storage to remember your preferred view, last panel tab and guide settings. It uses
         these records to show and manage your work and calculate progress.
       </p>
       <h2>How the side panel works</h2>
@@ -76,7 +76,9 @@
         The sidePanel permission lets Focal open alongside a page. Site access
         to arviniox.github.io lets the embedded Focal app use the same storage
         as the website. The extension applies compact styles to the panel and
-        checks when the page loads. Focal does not read your other tabs or
+        checks when the page loads. The Focal site passes the overdue task count
+        to the extension locally for the toolbar badge. The badge receives no
+        task titles or descriptions. Focal does not read your other tabs or
         browsing history.
       </p>
       <h2>Network requests and sharing</h2>

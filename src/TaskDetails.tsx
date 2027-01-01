@@ -67,6 +67,7 @@ export function DetailsFields({ task }: { task?: Task }) {
       <label>
         Labels
         <input
+          dir="auto"
           name="labels"
           placeholder="Bug, UI, Feature"
           defaultValue={task?.labels?.join(", ")}
@@ -86,6 +87,7 @@ export function DetailsFields({ task }: { task?: Task }) {
             <input
               aria-label={"Subtask " + (i + 1)}
               name={"title-" + sub.id}
+              dir="auto"
               defaultValue={sub.title}
               placeholder="Subtask title"
               autoFocus={!sub.title}
@@ -212,7 +214,7 @@ export function TaskMeta({
                 checked={s.done}
                 onChange={() => toggle(s.id)}
               />
-              {s.title}
+              <bdi>{s.title}</bdi>
             </label>
           ))}
         </details>
@@ -324,6 +326,7 @@ export function TaskFilters({
           <Search />
           <input
             type="search"
+            dir="auto"
             aria-label="Search tasks"
             aria-keyshortcuts="/"
             placeholder="Search"

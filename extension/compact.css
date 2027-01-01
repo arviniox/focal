@@ -1,4 +1,6 @@
-/* Keep project progress visible in narrow panels. */
+/* Hallmark v2 · Focal · scope: component · modern-minimal */
+/* Keep the logo and navigation stable at narrow panel widths. */
+/* waive 24b: Preserve the tested 320px panel spacing and project progress layout. */
 #root .guide {
   display: none;
 }
@@ -8,6 +10,20 @@
 #root nav {
   padding: 3px 6px;
   margin-bottom: 5px;
+}
+/* Keep the panel stable even while an older copy of the site is cached. */
+@media (max-width: 400px) {
+  #root nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-evenly;
+    gap: 0;
+  }
+  #root nav .brand {
+    flex: 0 0 100%;
+    justify-content: center;
+    margin: 0;
+  }
 }
 #root header {
   padding: 4px 6px;
@@ -24,6 +40,7 @@
   flex-wrap: wrap;
 }
 #root h1 {
+  text-wrap: balance;
   font-size: 22px;
   letter-spacing: -0.6px;
 }

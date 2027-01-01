@@ -213,8 +213,8 @@ function Gauge({
               </h3>
               <button onClick={() => openTask({ kind: "task", task, project })}>
                 <span>
-                  {task.title}
-                  <small>{project.name}</small>
+                  <bdi>{task.title}</bdi>
+                  <small dir="auto">{project.name}</small>
                 </span>
                 <time
                   className={items === late ? "late" : undefined}
@@ -423,6 +423,7 @@ function Overview({
                 placeholder="Search projects"
                 aria-label="Search projects"
                 type="search"
+                dir="auto"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
@@ -474,7 +475,7 @@ function Overview({
                     <>
                       <SymbolIcon id={project.id} />
                       <div className="min-w-0 flex-1">
-                        <b>{project.name}</b>
+                        <b dir="auto">{project.name}</b>
                         <small>
                           {count} open {count === 1 ? "task" : "tasks"}
                         </small>
@@ -648,6 +649,7 @@ function TaskEntry({
           <Plus />
         </button>
         <input
+          dir="auto"
           ref={input}
           autoFocus={autoFocus}
           aria-label="Task title"
@@ -695,6 +697,7 @@ function TaskEntry({
         <div className="compose-body">
           <Destination projects={projects} current={projectId} />
           <textarea
+            dir="auto"
             name="description"
             aria-label="Task description"
             placeholder="Add a description…"
@@ -947,6 +950,7 @@ function Board({
             )}
             <h3 className={board ? "min-w-0 flex-1" : undefined}>
               <button
+                dir="auto"
                 className="task-title"
                 onClick={() => open({ kind: "task", task, project })}
               >
@@ -960,7 +964,7 @@ function Board({
               </span>
             )}
           </div>
-          {task.description && <p>{task.description}</p>}
+          {task.description && <p dir="auto">{task.description}</p>}
           <TaskMeta
             task={task}
             toggle={(id) => write(() => toggleSubtask(task, id))}
@@ -1085,7 +1089,9 @@ function Board({
           <ArrowLeft />
         </a>
         <SymbolIcon id={project.id} />
-        <h1 title={project.name}>{project.name}</h1>
+        <h1 dir="auto" title={project.name}>
+          {project.name}
+        </h1>
         <ProjectMenu
           inside
           project={project}
@@ -1113,7 +1119,7 @@ function Board({
         {project.description && (
           <details className="description">
             <summary>Project details</summary>
-            <p>{project.description}</p>
+            <p dir="auto">{project.description}</p>
           </details>
         )}
         {guide}
@@ -1349,12 +1355,39 @@ function RecentProjects({
           data-active={p.id === current}
         >
           <SymbolIcon id={p.id} />
-          <span>{p.name}</span>
+          <span dir="auto">{p.name}</span>
         </a>
       ))}
     </div>
   ) : null;
 }
+const isPanel = new URLSearchParams(location.search).get("panel") === "1";
+function initialRoute() {
+  if (location.hash || !isPanel) return location.hash;
+  const saved = preference("panelRoute");
+  if (saved && ["#/", "#/archive", "#/today"].includes(saved)) {
+    history.replaceState(null, "", saved);
+    return saved;
+  }
+  return "";
+}
+
+function useStartup() {
+  const [opening, setOpening] = useState(true);
+  useLayoutEffect(() => {
+    const start =
+      performance.getEntriesByName("focal-startup")[0]?.startTime ?? 0;
+    const remaining = start + 450 - performance.now();
+    if (remaining <= 0) {
+      setOpening(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setOpening(false), remaining);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return opening;
+}
+
 function WorkspaceSkeleton({
   hash,
   compact,
@@ -1362,13 +1395,6 @@ function WorkspaceSkeleton({
   hash: string;
   compact: boolean;
 }) {
-  const [visible, setVisible] = useState(false);
-  useEffect(() => {
-    // Avoid flashing placeholders on a fast local read.
-    const timer = window.setTimeout(() => setVisible(true), 180);
-    return () => window.clearTimeout(timer);
-  }, []);
-  if (!visible) return null;
   const today = !hash || hash === "#/today";
   const rows = (count: number) =>
     Array.from({ length: count }, (_, i) => (
@@ -1405,6 +1431,7 @@ function WorkspaceSkeleton({
           <Archive />
           <span>Archive</span>
         </a>
+        <span className="quick-slot" />
         <i className="theme-control" />
         <i />
       </nav>
@@ -1449,6 +1476,7 @@ function WorkspaceSkeleton({
 }
 
 function App() {
+  const opening = useStartup();
   const day = useDay();
   const [picker, setPicker] = useState<{ candidate?: Task }>();
   const removed = useDeletions<BoardRecord>();
@@ -1475,7 +1503,7 @@ function App() {
     const timer = window.setTimeout(() => setSaved(undefined), 4000);
     return () => window.clearTimeout(timer);
   }, [saved]);
-  const [hash, setHash] = useState(location.hash);
+  const [hash, setHash] = useState(initialRoute);
   const [action, setAction] = useState<Action>();
   const [error, setError] = useState("");
   useEffect(() => {
@@ -1547,8 +1575,31 @@ function App() {
     }
   }, []);
   const active = data?.projects.filter((p) => !p.archived) ?? [];
-  function quick() {
+  useEffect(() => {
     if (!data) return;
+    if (isPanel) {
+      const tab =
+        hash === "#/archive"
+          ? hash
+          : hash === "#/" || hash.startsWith("#/project/")
+            ? "#/"
+            : "#/today";
+      remember("panelRoute", tab);
+    }
+  }, [hash, data]);
+  useEffect(() => {
+    if (!data) return;
+    const ids = new Set(
+      data.projects.filter((p) => !p.archived).map((p) => p.id),
+    );
+    const count = data.tasks.filter(
+      (t) =>
+        ids.has(t.projectId) && t.status !== "Done" && t.due && t.due < day,
+    ).length;
+    document.documentElement.dataset.focalOverdue = String(count);
+  }, [data, day]);
+  function quick() {
+    if (opening || !data) return;
     setSaved(undefined);
     if (!active.length) {
       setAction({ kind: "project" });
@@ -1589,6 +1640,7 @@ function App() {
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
   }, []);
+  if (opening && data !== null) return null;
   if (data === undefined)
     return <WorkspaceSkeleton hash={hash} compact={compact} />;
   if (!data)
@@ -1628,7 +1680,7 @@ function App() {
   return (
     <div className={compact ? "shell compact" : "shell"}>
       <nav>
-        <a className="brand" href="#/today" aria-label="Focal">
+        <a className="brand" href="#/today" aria-label="Focal" data-tip="Today">
           <span>
             focal<b>.</b>
           </span>
@@ -1646,7 +1698,7 @@ function App() {
         </button>
         <a
           href="#/today"
-          title="Today"
+          data-tip="Today"
           aria-label="Today"
           aria-current={today ? "page" : undefined}
         >
@@ -1655,7 +1707,7 @@ function App() {
         </a>
         <a
           href="#/"
-          title="Projects"
+          data-tip="Projects"
           aria-label="Projects"
           aria-current={!archived && !today ? "page" : undefined}
         >
@@ -1664,30 +1716,32 @@ function App() {
         </a>
         <a
           href="#/archive"
-          title="Archive"
+          data-tip="Archive"
           aria-label="Archive"
           aria-current={archived ? "page" : undefined}
         >
           <Archive />
           <span>Archive</span>
         </a>
-        {!today && !project && (active.length > 0 || archived) && (
+        {!today && !project && (active.length > 0 || archived) ? (
           <button
             onClick={quick}
             aria-label={active.length ? "New task" : "New project"}
-            title={active.length ? "New task (N)" : "New project"}
+            data-tip={active.length ? "New task (N)" : "New project"}
             aria-keyshortcuts="N"
           >
             <Plus />
             <span>{active.length ? "New task" : "New project"}</span>
           </button>
+        ) : (
+          <span className="quick-slot" aria-hidden="true" />
         )}
         <RecentProjects projects={data.projects} current={project?.id} />
         <button
           type="button"
           className="theme-control"
           aria-label={"Switch to " + themeLabel.toLowerCase()}
-          title={"Switch to " + themeLabel.toLowerCase()}
+          data-tip={"Switch to " + themeLabel.toLowerCase()}
           onClick={() => {
             remember("theme", nextTheme);
             setTheme(nextTheme);
@@ -1698,6 +1752,7 @@ function App() {
         </button>
         <button
           aria-label="Local data and backups"
+          data-tip="Local data and backups"
           onClick={() => setAction({ kind: "backup" })}
         >
           <DatabaseBackup />

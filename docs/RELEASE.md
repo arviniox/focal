@@ -1,3 +1,20 @@
+# Focal v1.5.4 — Stable panel navigation and overdue badges
+
+- In narrow panels, Today, Projects and Archive have equal space and visible labels. Quick Add appears beside the other tools without moving the tabs or logo.
+- The panel remembers your last tab. If you close a project, the panel reopens on Projects.
+- The toolbar badge counts unfinished overdue tasks in active projects, including tasks in My Focus. It updates while the site or panel is open and keeps its last count while both are closed.
+- Persian and other right-to-left task titles, project names and descriptions follow their text direction.
+- The focus animation stays visible for at least 450 ms during normal startup. Slow reads show a skeleton. Completion feedback respects reduced motion.
+- Open **Local data** to check the app version.
+
+## Install or update
+
+[Download the Chrome and Edge ZIP](https://github.com/arviniox/focal/releases/download/v1.5.4/focal-extension-1.5.4.zip). For an update, extract the ZIP over the existing extension folder, choose **Reload** on the Focal card in `chrome://extensions` or `edge://extensions`, then refresh any open Focal tabs. The badge requires the updated extension files. No new browser permissions are required.
+
+For a first install, extract the ZIP to a permanent folder, enable **Developer mode** on the extensions page and choose **Load unpacked**. Select the folder containing `manifest.json` and pin Focal.
+
+[Open Focal](https://arviniox.github.io/focal/) · [Installation guide](https://github.com/arviniox/focal/blob/v1.5.4/docs/GUIDE.md#chrome-side-panel) · [Changes since v1.5.3](https://github.com/arviniox/focal/compare/v1.5.3...v1.5.4)
+
 # Focal v1.5.3 — Focus loading and Chrome & Edge side panels
 
 - Open Focal in the Chrome side panel or Microsoft Edge sidebar with the same extension ZIP. No new permissions are required.

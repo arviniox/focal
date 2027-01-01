@@ -4,7 +4,7 @@
 
 Focal helps independent developers, freelancers and students choose their next task. Each release must keep the core workflow local, usable without an account and independent of external services.
 
-- **Current release** [1.5.3](RELEASE.md)
+- **Current release** [1.5.4](RELEASE.md)
 - **Requirements** [1.5 — Focus](PRD.md#15--focus)
 
 Later milestones describe the proposed sequence through 2.0. Explorations require a separate decision before implementation. No release dates are committed.
@@ -19,6 +19,8 @@ Later milestones describe the proposed sequence through 2.0. Explorations requir
 See the [user guide](GUIDE.md) for current behavior and the [PRD](PRD.md) for requirements that carry forward.
 
 ## 1.5 — Focus
+
+**1.5.4.** The panel remembers the last tab, keeps navigation stable and displays the overdue count on its toolbar icon.
 
 **1.5.3.** Chrome and Edge share one extension package. Startup adapts to local read time, and navigation keeps the logo in place.
 

@@ -1,3 +1,4 @@
+import { version } from "../package.json";
 import { HoldDelete, holdSeconds } from "./HoldDelete";
 import { DetailsFields, readDetails } from "./TaskDetails";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -236,6 +237,7 @@ export function Dialog({
             }}
           />
         </label>
+        <small>Focal v{version}</small>
         {backup && (
           <p>
             Replace all local projects and tasks with {backup.projects.length}{" "}
@@ -262,6 +264,7 @@ export function Dialog({
           <input
             autoFocus
             required
+            dir="auto"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={
@@ -281,6 +284,7 @@ export function Dialog({
         <details open={!!item}>
           <summary>Description (optional)</summary>
           <textarea
+            dir="auto"
             aria-label="Description"
             rows={3}
             value={description}
