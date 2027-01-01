@@ -61,6 +61,11 @@ test("keyboard and touch navigation, focus and contrast", async ({
   await checkLayout(page);
   await activate(button("Finish"));
   await expect(checkbox).toBeChecked();
+  await activate(button("Reopen"));
+  await expect(checkbox).not.toBeChecked();
+  if (hasTouch) await checkbox.tap();
+  else await checkbox.press("Space");
+  await expect(checkbox).toBeChecked();
   await expect(button("Reopen")).toBeVisible();
   await expect(page.getByLabel("Getting started")).toHaveCount(0);
   await checkbox.click();
@@ -185,7 +190,10 @@ test("persistent profile survives browser exit and database upgrade", async ({
     await page.goto("./#/project/old");
     await page.reload();
     await expect(page.locator(".featured")).toContainText("100%");
-    await page.getByRole("button", { name: "Reopen" }).click();
+    const completed = page.getByRole("checkbox", { name: "Launch" });
+    await expect(completed).toBeChecked();
+    await completed.click();
+    await expect(completed).not.toBeChecked();
     await expect(
       page.getByRole("button", { name: "Start", exact: true }),
     ).toBeVisible();

@@ -6,6 +6,7 @@ import {
   TaskMeta,
   TaskFilters,
   matches,
+  overdue,
   emptyFilters,
 } from "./TaskDetails";
 import {
@@ -83,7 +84,7 @@ function SymbolIcon({ id }: { id: string }) {
   const index = id.charCodeAt(0) % icons.length;
   const Icon = icons[index];
   return (
-    <span className={"symbol tone" + index}>
+    <span className="symbol">
       <Icon />
     </span>
   );
@@ -166,58 +167,126 @@ function Summary({ tasks }: { tasks: Task[] }) {
 function Meter({ percent }: { percent: number | null }) {
   return (
     <div className="meter">
-      <div style={{ width: (percent ?? 0) + "%" }} />
+      <div style={{ transform: "scaleX(" + (percent ?? 0) / 100 + ")" }} />
     </div>
   );
 }
 
-function Gauge({ tasks }: { tasks: Task[] }) {
+function Gauge({
+  tasks,
+  projects,
+  openTask,
+}: {
+  tasks: Task[];
+  projects: Project[];
+  openTask?: Open;
+}) {
   const { done, running, todo, percent, open } = progress(tasks);
+  const dated = tasks
+    .filter((t) => t.status !== "Done" && t.due)
+    .sort((a, b) => a.due!.localeCompare(b.due!));
+  const late = dated.filter(overdue);
+  const upcoming = dated.slice(late.length);
+  const deadlines = [
+    { label: "Overdue", items: late },
+    { label: "Next due", items: upcoming },
+  ];
   const parts = [
     { name: "Done", value: done, color: "var(--mint)" },
-    { name: "In progress", value: running, color: "var(--deep)" },
+    { name: "In progress", value: running, color: "var(--in-progress)" },
     { name: "To do", value: todo, color: "var(--track)" },
   ];
   let offset = 0;
   return (
     <div className="panel gauge">
       <h2>Task progress</h2>
-      <p>
-        {open} open {open === 1 ? "task" : "tasks"} of {tasks.length} total
+      <p className="progress-caption">
+        {open === 0 ? (
+          <>
+            <CheckCircle2 /> All tasks complete
+          </>
+        ) : (
+          <>
+            {done} of {tasks.length} done · {open} open
+          </>
+        )}
       </p>
-      <div className="dial">
-        <svg
-          viewBox="0 0 212 110"
-          fill="none"
-          strokeWidth="26"
-          aria-hidden="true"
-        >
-          <path d="M14 106 A92 92 0 0 1 198 106" stroke="var(--track)" />
-          {parts.map((part) => {
-            const length = tasks.length ? (part.value / tasks.length) * 100 : 0;
-            const start = offset;
-            offset += length;
-            return (
-              <path
-                key={part.name}
-                d="M14 106 A92 92 0 0 1 198 106"
-                pathLength="100"
-                stroke={part.color}
-                strokeDasharray={length + " 110"}
-                strokeDashoffset={-start}
-              />
-            );
-          })}
-        </svg>
-        <strong>{percent === null ? "—" : percent + "%"}</strong>
-      </div>
-      {parts.map((part) => (
-        <div className="legend" key={part.name}>
-          <i style={{ background: part.color }} />
-          {part.name}
-          <b className="ml-auto">{part.value}</b>
+      <div className="progress-breakdown">
+        <div className="dial">
+          <svg
+            viewBox="0 0 212 110"
+            fill="none"
+            strokeWidth="26"
+            aria-hidden="true"
+          >
+            {parts.map((part) => {
+              const length = tasks.length
+                ? (part.value / tasks.length) * 100
+                : 0;
+              const start = offset;
+              offset += length;
+              return (
+                <path
+                  key={part.name}
+                  d="M14 106 A92 92 0 0 1 198 106"
+                  pathLength="100"
+                  stroke={part.color}
+                  strokeDasharray={
+                    (offset < 99.999
+                      ? length - Math.min(0.75, length / 4)
+                      : length) + " 110"
+                  }
+                  strokeDashoffset={-start}
+                />
+              );
+            })}
+          </svg>
+          <strong>{percent === null ? "—" : percent + "%"}</strong>
         </div>
-      ))}
+        <div>
+          {parts.map((part) => (
+            <div className="legend" key={part.name}>
+              <i style={{ background: part.color }} />
+              {part.name}
+              <b className="ml-auto">{part.value}</b>
+            </div>
+          ))}
+        </div>
+      </div>
+      {openTask &&
+        deadlines.map(({ label, items }) => {
+          const task = items[0];
+          if (!task) return null;
+          const project = projects.find((p) => p.id === task.projectId)!;
+          const date = new Date(task.due + "T00:00:00");
+          return (
+            <div className="deadline" key={label}>
+              <h3>
+                {label}
+                {items === late && " (" + items.length + ")"}
+              </h3>
+              <button onClick={() => openTask({ kind: "task", task, project })}>
+                <span>
+                  {task.title}
+                  <small>{project.name}</small>
+                </span>
+                <time
+                  className={items === late ? "late" : undefined}
+                  dateTime={task.due}
+                >
+                  {date.toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year:
+                      date.getFullYear() !== new Date().getFullYear()
+                        ? "numeric"
+                        : undefined,
+                  })}
+                </time>
+              </button>
+            </div>
+          );
+        })}
     </div>
   );
 }
@@ -395,24 +464,23 @@ function Overview({
   );
   return (
     <>
-      {projects.length > 0 && (
-        <header>
-          <label className="search">
-            <Search />
-            <input
-              placeholder="Search projects"
-              aria-label="Search projects"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
-          <span className="workspace">Personal workspace</span>
-        </header>
-      )}
-      <main>
+      <main
+        className={!archived && !projects.length ? "empty-projects" : undefined}
+      >
         <div className="heading">
           <h1>{archived ? "Archive" : "Projects"}</h1>
+          {projects.length > 0 && (
+            <label className="search">
+              <Search />
+              <input
+                placeholder="Search projects"
+                aria-label="Search projects"
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </label>
+          )}
           {!archived && projects.length > 0 && create}
         </div>
         {!archived && guide}
@@ -423,7 +491,7 @@ function Overview({
             <p>
               {archived
                 ? "Projects you archive will appear here. You can restore them anytime."
-                : "Create a project, then add the tasks you need to finish it."}
+                : "Each project has its own task board. Your work stays in this browser."}
             </p>
             {!archived && create}
           </div>
@@ -441,7 +509,8 @@ function Overview({
                 </h2>
                 {!visible.length && (
                   <div className="empty">
-                    <p>No matching projects</p>
+                    <Search />
+                    <h2>No matching projects</h2>
                     <button
                       className="outline-btn"
                       onClick={() => setQuery("")}
@@ -470,7 +539,7 @@ function Overview({
                         ) : (
                           <>
                             <Meter percent={percent} />
-                            {percent}%
+                            <span>{percent}%</span>
                           </>
                         )}
                       </div>
@@ -499,7 +568,13 @@ function Overview({
                   );
                 })}
               </div>
-              {tasks.length > 0 && !query.trim() && <Gauge tasks={tasks} />}
+              {tasks.length > 0 && !query.trim() && (
+                <Gauge
+                  tasks={tasks}
+                  projects={projects}
+                  openTask={archived ? undefined : open}
+                />
+              )}
             </div>
           </>
         )}
@@ -627,10 +702,11 @@ function TaskEntry({
           ref={input}
           autoFocus={autoFocus}
           aria-label="Task title"
+          aria-keyshortcuts="N"
           placeholder={
             expanded
               ? board
-                ? "Add to To do…"
+                ? "New task in To do"
                 : "What needs doing?"
               : "New task"
           }
@@ -643,6 +719,7 @@ function TaskEntry({
             setTitle(e.target.value);
           }}
         />
+        {!expanded && <kbd aria-hidden="true">N</kbd>}
         <button
           type="button"
           aria-expanded={expanded}
@@ -655,7 +732,14 @@ function TaskEntry({
             }
           }}
         >
-          {expanded ? <X /> : <ChevronDown />}
+          {expanded ? (
+            <X />
+          ) : (
+            <>
+              <ChevronDown />
+              <Plus className="mobile-add hidden" />
+            </>
+          )}
         </button>
       </div>
       {expanded && (
@@ -703,7 +787,7 @@ function Board({
     .sort((a, b) => compareTasks(filters.sort, a, b));
   const [insert, setInsert] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
-  const movedTask = useRef<string | null>(null);
+  const movedTask = useRef<{ id: string; status: Status } | null>(null);
   const [dragging, setDragging] = useState<Task>();
   const [target, setTarget] = useState<Status>();
   const deletions = useDeletions<Deletion>();
@@ -761,7 +845,7 @@ function Board({
             }
           : undefined,
       );
-      movedTask.current = board ? task.id : null;
+      movedTask.current = { id: task.id, status: next };
       setCurrent((filters.status as Status) || next);
       if (next === "Done") setExpanded(true);
     });
@@ -856,12 +940,34 @@ function Board({
         ref={(card) => {
           if (
             card &&
-            board &&
-            movedTask.current === task.id &&
-            task.status === current
+            movedTask.current?.id === task.id &&
+            task.status === movedTask.current.status
           ) {
-            card.querySelector<HTMLButtonElement>(".actions button")?.focus();
             movedTask.current = null;
+            if (board && task.status === current)
+              card.querySelector<HTMLButtonElement>(".actions button")?.focus();
+            if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+              card.animate(
+                [
+                  {
+                    backgroundColor:
+                      "color-mix(in srgb, var(--mint) 16%, var(--paper))",
+                  },
+                  { backgroundColor: "var(--paper)" },
+                ],
+                {
+                  duration: done ? 320 : 240,
+                  easing: "cubic-bezier(.22,1,.36,1)",
+                },
+              );
+              if (done)
+                card
+                  .querySelector(".tick input")
+                  ?.animate(
+                    [{ transform: "scale(.8)" }, { transform: "scale(1)" }],
+                    { duration: 160, easing: "cubic-bezier(.22,1,.36,1)" },
+                  );
+            }
           }
         }}
       >
@@ -875,7 +981,7 @@ function Board({
             />
           </label>
         )}
-        <div className="min-w-0 flex-1">
+        <div className="task-content min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             {board && !filters.sort && (
               <GripVertical className="grip" aria-hidden="true" />
@@ -923,15 +1029,17 @@ function Board({
           )}
           <button
             className="advance"
-            onClick={() =>
+            onClick={() => {
               move(
                 task,
                 done ? "To do" : status === "To do" ? "In progress" : "Done",
-              )
-            }
+              );
+            }}
           >
             <ActionIcon />
-            {done ? "Reopen" : status === "To do" ? "Start" : "Finish"}
+            <span>
+              {done ? "Reopen" : status === "To do" ? "Start" : "Finish"}
+            </span>
           </button>
           <Menu label={"Manage " + task.title}>
             {board && !filters.sort && position > 0 && (
@@ -1094,12 +1202,18 @@ function Board({
           <div className="empty">
             <ListPlus />
             <h2 className="featured">No tasks yet</h2>
-            <p>Enter a task above and press Enter or choose “Add task”.</p>
+            <p>
+              Type a task title above, then press Enter or choose “Add task”
+            </p>
           </div>
         ) : (
           <>
             {!visible.length ? (
-              <p className="empty">No matching tasks</p>
+              <div className="empty">
+                <Search />
+                <h2>No matching tasks</h2>
+                <p>Try another search or clear the filters above</p>
+              </div>
             ) : !board ? (
               <section className="task-list" aria-label="Tasks">
                 {visible.map(renderTask)}
@@ -1143,6 +1257,10 @@ function Board({
                         className={current === status ? "current" : ""}
                         key={status}
                         data-target={target === status || undefined}
+                        data-append={
+                          (target === status && !insert && items.length > 0) ||
+                          undefined
+                        }
                         onDragOver={(event) => {
                           if (!dragging) return;
                           setInsert(dropPosition(event));
@@ -1155,8 +1273,10 @@ function Board({
                             !event.currentTarget.contains(
                               event.relatedTarget as Node,
                             )
-                          )
+                          ) {
                             setTarget(undefined);
+                            setInsert(null);
+                          }
                         }}
                         onDrop={(event) => {
                           event.preventDefault();
@@ -1380,7 +1500,9 @@ function App() {
     try {
       await operation();
     } catch {
-      setError("Could not save changes. Check browser storage and try again.");
+      setError(
+        "Changes weren’t saved. Check that this browser allows local storage and has space, then try again.",
+      );
     }
   };
   return (

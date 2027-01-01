@@ -120,7 +120,7 @@ test("composer, quick edit, ordering, removable filters and shortcuts", async ({
   await page.locator("header a").click();
   await expect(page.locator(".project-stats")).toContainText("1 overdue");
   await expect(page.locator(".project-stats")).toContainText(
-    "1 high or urgent",
+    "1 high-priority task",
   );
 });
 

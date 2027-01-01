@@ -42,6 +42,9 @@
 #root .project-link .symbol {
   display: none;
 }
+#root .project-link > svg {
+  grid-row: 1;
+}
 #root .project-link .percent {
   grid-row: 2;
   grid-column: 1/-1;
@@ -73,11 +76,15 @@
 #root .gauge p {
   font-size: 13px;
 }
-#root .gauge .dial {
+#root .gauge .progress-breakdown {
   grid-column: 2;
   grid-row: 1/3;
   margin: 0;
   width: 100%;
+  display: block;
+}
+#root .deadline {
+  grid-column: 1/-1;
 }
 #root .dial strong {
   font-size: 16px;

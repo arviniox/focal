@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   CalendarDays,
+  ChevronDown,
   Flag,
   Plus,
   X,
@@ -71,44 +72,47 @@ export function DetailsFields({ task }: { task?: Task }) {
           defaultValue={task?.labels?.join(", ")}
         />
       </label>
-      {rows.map((sub, i) => (
-        <div key={sub.id} className="sub-row">
-          <input type="hidden" name="subId" value={sub.id} />
-          <input
-            aria-label={"Complete subtask " + (i + 1)}
-            type="checkbox"
-            name={"done-" + sub.id}
-            defaultChecked={sub.done}
-          />
-          <input
-            aria-label={"Subtask " + (i + 1)}
-            name={"title-" + sub.id}
-            defaultValue={sub.title}
-            placeholder="Subtask title"
-            autoFocus={!sub.title}
-          />
-          <button
-            type="button"
-            aria-label={"Remove subtask " + (i + 1)}
-            onClick={() => setRows(rows.filter((s) => s.id !== sub.id))}
-          >
-            <X />
-          </button>
-        </div>
-      ))}
-      <button
-        className="add-sub"
-        type="button"
-        onClick={() =>
-          setRows([
-            ...rows,
-            { id: crypto.randomUUID(), title: "", done: false },
-          ])
-        }
-      >
-        <Plus />
-        Add subtask
-      </button>
+      <div className="subtasks" role="group" aria-label="Subtasks">
+        <div className="subtask-heading">Subtasks</div>
+        {rows.map((sub, i) => (
+          <div key={sub.id} className="sub-row">
+            <input type="hidden" name="subId" value={sub.id} />
+            <input
+              aria-label={"Complete subtask " + (i + 1)}
+              type="checkbox"
+              name={"done-" + sub.id}
+              defaultChecked={sub.done}
+            />
+            <input
+              aria-label={"Subtask " + (i + 1)}
+              name={"title-" + sub.id}
+              defaultValue={sub.title}
+              placeholder="Subtask title"
+              autoFocus={!sub.title}
+            />
+            <button
+              type="button"
+              aria-label={"Remove subtask " + (i + 1)}
+              onClick={() => setRows(rows.filter((s) => s.id !== sub.id))}
+            >
+              <X />
+            </button>
+          </div>
+        ))}
+        <button
+          className="add-sub"
+          type="button"
+          onClick={() =>
+            setRows([
+              ...rows,
+              { id: crypto.randomUUID(), title: "", done: false },
+            ])
+          }
+        >
+          <Plus />
+          Add subtask
+        </button>
+      </div>
       {task && (
         <div className="dates">
           {[
@@ -119,7 +123,20 @@ export function DetailsFields({ task }: { task?: Task }) {
             ([label, date]) =>
               date && (
                 <small key={label}>
-                  {label} · {new Date(date).toLocaleString()}
+                  {label}{" "}
+                  <time dateTime={date} title={new Date(date).toLocaleString()}>
+                    {new Date(date).toLocaleString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                      year:
+                        new Date(date).getFullYear() ===
+                        new Date().getFullYear()
+                          ? undefined
+                          : "numeric",
+                      hour: "numeric",
+                      minute: "2-digit",
+                    })}
+                  </time>
                 </small>
               ),
           )}
@@ -186,6 +203,7 @@ export function TaskMeta({
               value={t.subtasks.filter((s) => s.done).length}
               max={t.subtasks.length}
             />
+            <ChevronDown aria-hidden="true" />
           </summary>
           {t.subtasks.map((s) => (
             <label key={s.id}>
@@ -213,7 +231,7 @@ export const emptyFilters = {
 };
 type Filters = typeof emptyFilters;
 
-function overdue(t: Task) {
+export function overdue(t: Task) {
   return (
     t.status !== "Done" &&
     !!t.due &&
@@ -238,10 +256,14 @@ export function ProjectStats({ tasks }: { tasks: Task[] }) {
   return (
     <span className="project-stats">
       {!!late && <span className="late">{late} overdue</span>}
-      {!!high && <span>{high} high or urgent</span>}
-      {due && <span>Next due {date(due + "T00:00:00")}</span>}
+      {due && <span className="next-date">Due {date(due + "T00:00:00")}</span>}
+      {!!high && (
+        <span>
+          {high} high-priority {high === 1 ? "task" : "tasks"}
+        </span>
+      )}
       {updated && (
-        <span title={new Date(updated).toLocaleString()}>
+        <span className="updated" title={new Date(updated).toLocaleString()}>
           Updated {date(updated)}
         </span>
       )}
@@ -303,10 +325,12 @@ export function TaskFilters({
           <input
             type="search"
             aria-label="Search tasks"
-            placeholder="Search tasks…"
+            aria-keyshortcuts="/"
+            placeholder="Search"
             value={value.query}
             onChange={(e) => set({ ...value, query: e.target.value })}
           />
+          <kbd aria-hidden="true">/</kbd>
         </label>
         <button aria-expanded={show} onClick={() => expand(!show)}>
           <SlidersHorizontal />

@@ -16,15 +16,15 @@
 <a href="https://arviniox.github.io/focal/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/board-dark.png">
-    <img src="docs/board.png" alt="Focal 1.3.1 showing a Studio launch board with six tasks and a subtask checklist">
+    <img src="docs/board.png" alt="Field guide launch in Board view with nine tasks, due dates, priorities and a subtask checklist">
   </picture>
 </a>
 
-## What's new in [1.3.1](docs/RELEASE.md)
+## What's new in [1.4.0](docs/RELEASE.md)
 
-- Manage a project from its header, including editing, archiving and deleting it with a 15-second undo window.
-- See more cards on smaller screens with a slimmer progress bar, collapsible project details and a compact **+** button.
-- Switch to a charcoal dark theme with softer accents and lighter shadows.
+- Open the oldest overdue task or the next task due directly from **Task progress** on the Projects screen.
+- Use **Start**, **Finish** and **Reopen** in either List or Board. List also lets you complete a task with its checkbox.
+- Find the **N** and **/** shortcuts in the desktop toolbar. On phones, the List and Board controls have larger tap targets.
 
 ## Quick start
 
@@ -32,6 +32,8 @@
 2. The project opens automatically. Type a task title and press **Enter** or choose **Add task**.
 3. Select **Start** to move a task to **In progress**, then **Finish** to mark it **Done**. **Reopen** returns it to **To do**.
 4. Return to **Projects** to see open tasks and progress across your workspace. Search by project name or archive a finished project from its menu. You can restore it later with all its tasks.
+
+The dashboard counts tasks across active projects. If several tasks are overdue, **Overdue** shows the count and the oldest outstanding deadline. **Next due** includes tasks due today. Select either task to edit it.
 
 Each task counts equally. If you finish two of four tasks, the project shows 50% completion. Reopening one drops it to 25%.
 
@@ -65,7 +67,10 @@ Both views show the same tasks. Focal remembers your last view across projects i
 <details>
 <summary>Preview the project dashboard</summary>
 
-![The Projects view with the next due date, overdue count and a progress chart](docs/overview.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png">
+  <img src="docs/overview.png" alt="Five projects with task progress, the oldest overdue task and the next deadline">
+</picture>
 
 </details>
 
@@ -73,7 +78,7 @@ Both views show the same tasks. Focal remembers your last view across projects i
 
 The side panel opens the published Focal site alongside your current tab. The panel and website share projects in the same Chrome profile. Both need an internet connection to start.
 
-[Download the v1.3.1 ZIP](https://github.com/arviniox/focal/releases/download/v1.3.1/focal-extension-1.3.1.zip) · [Release notes](docs/RELEASE.md) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
+[Download the v1.4.0 ZIP](https://github.com/arviniox/focal/releases/download/v1.4.0/focal-extension-1.4.0.zip) · [Release notes](docs/RELEASE.md) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
 
 ### Install in desktop Chrome 123 or later
 
@@ -119,6 +124,8 @@ Use `npm run format` to apply formatting. The build runs strict TypeScript check
 For a live side panel smoke test, run `npx playwright install chromium` followed by `npm run test:panel`. The test uses a temporary profile to check the toolbar setting, narrow layouts, offline recovery and updates in both directions between the panel and the published site. It also captures a dark mode screenshot. Set `PANEL_BROWSER=msedge` to use installed Edge instead.
 
 ## Architecture
+
+Focal bundles [IBM Plex Sans](public/IBM-Plex-Sans-OFL.txt) with the app and serves it from the same origin.
 
 React keeps dialogs, search and selected columns in memory. Dexie live queries read complete boards. The UI derives counts and progress from task status. Hash routes such as `/focal/#/project/<encoded-id>` let static hosting serve a single entry point.
 
