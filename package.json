@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "demo": "vite --mode demo --host 127.0.0.1 --port 5150 --strictPort",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
@@ -38,5 +39,5 @@
     "vite": "^8.0.0",
     "vitest": "^4.1.0"
   },
-  "version": "1.4.0"
+  "version": "1.5.0"
 }

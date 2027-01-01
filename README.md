@@ -7,16 +7,24 @@
 **A personal project tracker that saves your work in your browser. No account required.**
 
 [![Open Focal](https://img.shields.io/badge/Open_Focal-006452?style=for-the-badge)](https://arviniox.github.io/focal/)
-[![Download Chrome extension (ZIP)](https://img.shields.io/badge/Download_Chrome_extension-123F38?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/arviniox/focal/releases/download/v1.4.0/focal-extension-1.4.0.zip)
+[![Download Chrome extension (ZIP)](https://img.shields.io/badge/Download_Chrome_extension-123F38?style=for-the-badge&logo=googlechrome&logoColor=white)](https://github.com/arviniox/focal/releases/download/v1.5.0/focal-extension-1.5.0.zip)
 
 [User guide](docs/GUIDE.md) · [Install the extension](docs/GUIDE.md#chrome-side-panel) · [Release notes](docs/RELEASE.md) · [Report an issue](https://github.com/arviniox/focal/issues/new/choose)
 
 </div>
 
+## Plan your day with Focal 1.5
+
+Open **Today** to see deadlines across active projects. Pick up to three tasks for **My Focus**, including work without a due date. Unfinished choices stay in place tomorrow.
+
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/board.png">
-  <img src="docs/demo.gif" width="100%" alt="Creating Field guide launch, adding three tasks, dragging a card into In progress, finishing the project and switching to dark mode.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/today-dark.png">
+  <img src="docs/today.png" width="100%" alt="Today with Fix login redirect expanded in My Focus, two checklist steps finished and one overdue invoice.">
 </picture>
+
+- **Start** or **Continue** a task to work through its checklist without leaving Today. Click the title to edit.
+- Press **N** to capture a task in any active project. Quick Add leaves your Focus choices alone.
+- Choose **Finish** to free a slot. Expand **Completed today** to review or reopen work.
 
 ## From a task list to a finished project
 
@@ -26,7 +34,12 @@
 - **Keep tasks beside your work.** The [Chrome side panel](docs/GUIDE.md#chrome-side-panel) shares projects with the web app in the same Chrome profile.
 
 <details>
-<summary>View the dashboard and board in your GitHub theme</summary>
+<summary>Watch the workflow and explore Projects and Board</summary>
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/board.png">
+  <img src="docs/demo.gif" width="100%" alt="Creating Field guide launch, adding three tasks, dragging a card into In progress, finishing the project and switching to dark mode.">
+</picture>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.png">
@@ -55,7 +68,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL printed by Vite at `/focal/`. The local instance has its own project storage.
+Open the URL printed by Vite at `/focal/`. The local instance has its own project storage. For three sample projects, run `npm run demo` and open the printed URL. Demo mode uses a separate database.
 
 [Development and testing](docs/DEVELOPMENT.md) · [Roadmap](docs/ROADMAP.md) · [Product requirements](docs/PRD.md)
 

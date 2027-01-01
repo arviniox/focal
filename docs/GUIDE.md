@@ -2,6 +2,16 @@
 
 [Back to Focal](../README.md) · [Tasks](#task-details) · [Chrome side panel](#chrome-side-panel) · [Backups](#local-data-and-recovery)
 
+## Plan your day in 1.5
+
+With active projects, open **Today** to see work across them. Select **Choose tasks** to search by title or project, including work without a deadline. Use **Add to focus** on a row or from a task menu in List or Board. When all three slots are occupied, choose which selection to replace or cancel. The × on a Focus row removes only the selection.
+
+Unfinished choices stay in order tomorrow. Each task appears once, with its actual deadline. **Start** marks a task In progress and expands it in Today. **Continue** reopens the same working view. Check off items directly, choose **Finish** or open the project. **Collapse** keeps the task in progress. Only one task expands at a time. Select its title to edit, or use the menu to change Focus membership. You can also select the circle to finish. Expand **Completed today** to review or reopen finished tasks. The count covers parent tasks in active projects and follows your local calendar day.
+
+Press **N** outside text fields or choose **New task**. Check the destination project before pressing **Enter**. In a project, the existing composer defaults to that project. New tasks start in To do and leave your Focus choices untouched.
+
+The 1.5 panel opens Today and collapses deadline groups. Choose Projects to see the dashboard. Reload discards unsaved entries. Export a backup before upgrading. Older backups start with empty Focus. Use 1.5 to restore new selections.
+
 ## Quick start
 
 1. [Open focal](https://arviniox.github.io/focal/) and choose **New project**. Give it a name and an optional description.
@@ -54,16 +64,16 @@ Both views show the same tasks. Focal remembers your last view across projects i
 
 The side panel opens the published Focal site alongside your current tab. The panel and website share projects in the same Chrome profile. Both need an internet connection to start.
 
-[Download the v1.4.0 ZIP](https://github.com/arviniox/focal/releases/download/v1.4.0/focal-extension-1.4.0.zip) · [Release notes](RELEASE.md) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
+[Download the v1.5.0 ZIP](https://github.com/arviniox/focal/releases/download/v1.5.0/focal-extension-1.5.0.zip) · [Release notes](RELEASE.md) · [Privacy policy](https://arviniox.github.io/focal/privacy.html)
 
 ### Install in desktop Chrome 123 or later
 
 1. Extract the ZIP to a permanent folder. If you cloned this repository, you can use the [extension](../extension/) folder directly without a build.
 2. Open `chrome://extensions`, enable **Developer mode** and choose **Load unpacked**. Select the folder containing `manifest.json`.
 3. Allow access to `https://arviniox.github.io` so the panel can share the site's storage. Focal requests no tab or browsing history access.
-4. Pin Focal and click its toolbar icon to open **Projects**.
+4. Pin Focal and click its toolbar icon to open **Today** or create your first project.
 
-If the panel fails to load, check your connection and site access, then choose **Retry**. The panel's **Reload** button returns to **Projects** and discards unsaved form entries.
+If the panel fails to load, check your connection and site access, then choose **Retry**. The panel's **Reload** button returns to the start screen and discards unsaved form entries.
 
 ### Update an existing installation
 

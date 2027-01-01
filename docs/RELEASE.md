@@ -1,20 +1,21 @@
-# Focal v1.4.0 · Deadlines on the dashboard and clearer task controls
+# Focal v1.5.0 — Focus
 
-[Open Focal](https://arviniox.github.io/focal/) · [Support](https://github.com/arviniox/focal/issues)
+[Open Focal](https://arviniox.github.io/focal/) · [User guide](https://github.com/arviniox/focal/blob/v1.5.0/docs/GUIDE.md)
 
-## What's new
+## Plan your day across projects
 
-- **Projects** shows the oldest overdue task and the next task due alongside the progress chart. Select a task to edit it without opening its project first.
-- **List** and **Board** both show Start, Finish and Reopen. You can also check a task in List to finish it immediately.
-- **Task details** groups subtasks together and shows shorter timestamps. The desktop toolbar shows keyboard hints for creating and finding tasks.
-- **Small screens** get more room for project names, larger view controls and a single toolbar row on tablets. Both themes use locally served IBM Plex Sans and higher-contrast search hints.
+- **Today** opens when you have active projects. See overdue work, today's deadlines and your most recent task in progress.
+- **My Focus** keeps up to three open tasks in order across days. Replacing a selection leaves the original task and deadline intact.
+- **Start** and **Continue** expand a task in place. Check off steps, finish the task or open its project. Select the title to edit.
+- **Quick Add** works across the app. Press **N**, check the destination project and press **Enter** to save.
+- Expand **Completed today** to review work and reopen a task. Counts follow your local day.
 
-## Update an unpacked installation
+## Upgrading
 
-Download **focal-extension-1.4.0.zip** and extract its contents over the files in your existing extension folder. Open `chrome://extensions`, click Reload on the Focal card, then reopen the side panel. If you load the extension from a checkout, update the checkout and reload the extension.
+Export a backup from **Local data** before upgrading and close older tabs. The app automatically upgrades local storage to schema 3 while keeping existing boards. Older version 1 JSON backups restore with an empty Focus list. Use 1.5 to restore new selections and continuation times.
 
-For a first installation, extract the ZIP to a permanent folder. In Chrome 123 or later, open `chrome://extensions`, enable Developer mode and choose **Load unpacked**. Select the folder containing manifest.json.
+[Download the Chrome extension ZIP](https://github.com/arviniox/focal/releases/download/v1.5.0/focal-extension-1.5.0.zip). Extract it over the existing extension folder and choose **Reload** in `chrome://extensions`. For a first installation, enable Developer mode in Chrome 123 or later and choose **Load unpacked** on the folder containing `manifest.json`.
 
-The panel still needs a connection to start and uses the same local projects as the website in your browser profile. No storage migration or new permissions are required.
+The panel and website share local data in the same Chrome profile. Both need a connection to load. No new extension permissions or account are required.
 
-[Changes since v1.3.1](https://github.com/arviniox/focal/compare/v1.3.1...v1.4.0)
+[Changes since v1.4.0](https://github.com/arviniox/focal/compare/v1.4.0...v1.5.0)

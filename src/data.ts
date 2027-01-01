@@ -1,3 +1,4 @@
+import { sampleWorkspace } from "./demo";
 import Dexie, { type Table } from "dexie";
 
 export const statuses = ["To do", "In progress", "Done"] as const;
@@ -19,16 +20,20 @@ export type Task = TaskDetails & {
   createdAt?: string;
   updatedAt?: string;
   completedAt?: string;
+  lastWorkedAt?: string;
   id: string;
   projectId: string;
   title: string;
   description: string;
   status: Status;
 };
-export type Dataset = { projects: Project[]; tasks: Task[] };
+export type Dataset = { projects: Project[]; tasks: Task[]; focus?: string[] };
 
 export type BoardRecord = Project & { tasks: Task[] };
-const db = new Dexie("focal") as Dexie & {
+const db = new Dexie(
+  import.meta.env.MODE === "demo" ? "focal-demo-1.5" : "focal",
+) as Dexie & {
+  selections: Table<string[], string>;
   projects: Table<BoardRecord, string>;
 };
 
@@ -61,15 +66,63 @@ db.version(2)
     await tx.table("projects").bulkPut(boards({ projects, tasks }));
   });
 
-export async function readAll(): Promise<Dataset> {
-  const records = await db.projects.toArray();
-  const projects: Project[] = [];
-  const tasks: Task[] = [];
-  for (const { tasks: items, ...project } of records) {
-    projects.push(project);
-    for (const task of items) tasks.push(task);
-  }
-  return { projects, tasks };
+db.version(3).stores({ selections: "" });
+
+// Seed only the separate demo database on its first creation.
+if (import.meta.env.MODE === "demo")
+  db.on("populate", async (tx) => {
+    const sample = sampleWorkspace();
+    await tx.table("projects").bulkAdd(boards(sample));
+    await tx.table("selections").put(sample.focus, "focus");
+  });
+
+async function removeSelections(ids: Set<string>) {
+  const current = await db.selections.get("focus");
+  if (current?.some((id) => ids.has(id)))
+    await db.selections.put(
+      current.filter((id) => !ids.has(id)),
+      "focus",
+    );
+}
+
+export function setFocus(task: Task, selected: boolean, replace?: string) {
+  return db.transaction("rw", db.projects, db.selections, async () => {
+    const board = await db.projects.get(task.projectId);
+    if (
+      !board ||
+      board.archived ||
+      board.tasks[taskIndex(board.tasks, task)].status === "Done"
+    )
+      throw Error("Choose an open task from an active project.");
+    const ids = (await db.selections.get("focus")) ?? [];
+    if (!selected) return removeSelections(new Set([task.id]));
+    if (ids.includes(task.id)) return;
+    if (replace !== undefined) {
+      const slot = ids.indexOf(replace);
+      if (slot < 0)
+        throw Error("Your focus changed. Choose another task to replace.");
+      ids[slot] = task.id;
+    } else {
+      if (ids.length >= 3)
+        throw Error("Focus is full. Choose a task to replace.");
+      ids.push(task.id);
+    }
+    await db.selections.put(ids, "focus");
+  });
+}
+
+export function readAll(): Promise<Dataset> {
+  return db.transaction("r", db.projects, db.selections, async () => {
+    const focus = await db.selections.get("focus");
+    const records = await db.projects.toArray();
+    const projects: Project[] = [];
+    const tasks: Task[] = [];
+    for (const { tasks: items, ...project } of records) {
+      projects.push(project);
+      for (const task of items) tasks.push(task);
+    }
+    return { projects, tasks, ...(focus?.length ? { focus } : {}) };
+  });
 }
 
 export function progress(tasks: Task[]) {
@@ -110,15 +163,23 @@ export async function saveProject(
 }
 
 export async function archive(project: Project) {
-  if (!(await db.projects.update(project.id, { archived: !project.archived })))
-    throw Error("Project no longer exists.");
+  await db.transaction("rw", db.projects, db.selections, async () => {
+    const board = await db.projects.get(project.id);
+    if (!board) throw Error("Project no longer exists.");
+    if (!project.archived)
+      await removeSelections(new Set(board.tasks.map((t) => t.id)));
+    await db.projects.update(project.id, { archived: !project.archived });
+  });
 }
 
-function updateTasks<T>(projectId: string, operation: (tasks: Task[]) => T) {
-  return db.transaction("rw", db.projects, async () => {
+function updateTasks<T>(
+  projectId: string,
+  operation: (tasks: Task[]) => T | Promise<T>,
+) {
+  return db.transaction("rw", db.projects, db.selections, async () => {
     const board = await db.projects.get(projectId);
     if (!board || board.archived) throw Error("Open an active project first.");
-    const result = operation(board.tasks);
+    const result = await operation(board.tasks);
     await db.projects.put(board);
     return result;
   });
@@ -171,14 +232,17 @@ export function changeStatus(
   status: Status,
   beforeId?: string | null,
 ) {
-  return updateTasks(task.projectId, (tasks) => {
+  return updateTasks(task.projectId, async (tasks) => {
     const index = taskIndex(tasks, task);
     const item = tasks[index];
     const now = new Date().toISOString();
     if (item.status !== status) {
       item.status = status;
-      if (status === "Done") item.completedAt = now;
-      else delete item.completedAt;
+      if (status === "In progress") item.lastWorkedAt = now;
+      if (status === "Done") {
+        item.completedAt = now;
+        await removeSelections(new Set([item.id]));
+      } else delete item.completedAt;
     }
     item.updatedAt = now;
     if (beforeId !== undefined && beforeId !== item.id) {
@@ -186,6 +250,16 @@ export function changeStatus(
       const target = tasks.findIndex((t) => t.id === beforeId);
       tasks.splice(target < 0 ? tasks.length : target, 0, item);
     }
+  });
+}
+
+export function continueTask(task: Task) {
+  return updateTasks(task.projectId, (tasks) => {
+    const current = tasks[taskIndex(tasks, task)];
+    if (current.status !== "In progress")
+      throw Error("Task is no longer in progress.");
+    current.lastWorkedAt = new Date().toISOString();
+    return current;
   });
 }
 
@@ -200,7 +274,7 @@ export function toggleSubtask(task: Task, id: string) {
 }
 
 export function deleteProject(snapshot: BoardRecord) {
-  return db.transaction("rw", db.projects, async () => {
+  return db.transaction("rw", db.projects, db.selections, async () => {
     const current = await db.projects.get(snapshot.id);
     if (
       !current ||
@@ -212,6 +286,7 @@ export function deleteProject(snapshot: BoardRecord) {
       throw Error(
         "Project changed. Close this dialog and review it before deleting.",
       );
+    await removeSelections(new Set(current.tasks.map((t) => t.id)));
     await db.projects.delete(current.id);
     return current;
   });
@@ -229,7 +304,8 @@ export function restoreProject(board: BoardRecord) {
 }
 
 export function deleteTask(task: Task) {
-  return updateTasks(task.projectId, (tasks) => {
+  return updateTasks(task.projectId, async (tasks) => {
+    await removeSelections(new Set([task.id]));
     const index = taskIndex(tasks, task);
     const [removed] = tasks.splice(index, 1);
     return { removed, index };
@@ -289,7 +365,7 @@ export function parseBackup(text: string): Dataset {
           !/^\d{4}-\d{2}-\d{2}$/.test(t.due) ||
           !Number.isFinite(Date.parse(t.due)) ||
           new Date(t.due).toISOString().slice(0, 10) !== t.due)) ||
-      [t.createdAt, t.updatedAt, t.completedAt].some(
+      [t.createdAt, t.updatedAt, t.completedAt, t.lastWorkedAt].some(
         (d) =>
           d !== undefined &&
           (typeof d !== "string" || !Number.isFinite(Date.parse(d))),
@@ -311,12 +387,36 @@ export function parseBackup(text: string): Dataset {
       );
     tasks.add(t.id);
   }
-  return { projects: data.projects, tasks: data.tasks };
+  validateFocus(data);
+  return {
+    projects: data.projects,
+    tasks: data.tasks,
+    ...(data.focus?.length ? { focus: data.focus } : {}),
+  };
+}
+
+function validateFocus({ projects, tasks, focus }: Dataset) {
+  if (focus === undefined) return;
+  const active = new Set(projects.filter((p) => !p.archived).map((p) => p.id));
+  const open = new Set(
+    tasks
+      .filter((t) => active.has(t.projectId) && t.status !== "Done")
+      .map((t) => t.id),
+  );
+  if (
+    !Array.isArray(focus) ||
+    focus.length > 3 ||
+    new Set(focus).size !== focus.length ||
+    focus.some((id) => !open.has(id))
+  )
+    throw Error("Invalid focus selection. Choose another backup.");
 }
 
 export function replaceAll(data: Dataset) {
-  return db.transaction("rw", db.projects, async () => {
+  return db.transaction("rw", db.projects, db.selections, async () => {
     const records = boards(data);
+    validateFocus(data);
+    await db.selections.put(data.focus ?? [], "focus");
     await db.projects.clear();
     await db.projects.bulkAdd(records);
   });

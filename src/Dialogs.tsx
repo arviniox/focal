@@ -17,7 +17,38 @@ import {
   type Task,
 } from "./data";
 
+export function Destination({
+  projects,
+  current,
+}: {
+  projects: Project[];
+  current?: string;
+}) {
+  const [chosen, setChosen] = useState(current ?? "");
+  return (
+    <label className="destination">
+      Project
+      <select
+        name="destination"
+        required
+        value={projects.some((p) => p.id === chosen) ? chosen : ""}
+        onChange={(e) => setChosen(e.target.value)}
+      >
+        <option disabled value="">
+          Select a project
+        </option>
+        {projects.map((project) => (
+          <option value={project.id} key={project.id}>
+            {project.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export type Action =
+  | { kind: "quick"; current?: string }
   | { kind: "project"; project?: Project }
   | { kind: "task"; project: Project; task: Task }
   | { kind: "delete"; task: Task; onDeleted: (d: Deletion) => void }
@@ -27,9 +58,11 @@ export type Action =
 export function Dialog({
   action,
   onRemoved,
+  projects,
   close,
 }: {
   action: Action;
+  projects: Project[];
   onRemoved: (board: BoardRecord) => void;
   close: () => void;
 }) {
@@ -64,6 +97,7 @@ export function Dialog({
   }, []);
   let title: string, submit: string, fields: ReactNode;
   const Icon = {
+    quick: ListPlus,
     project: FolderPlus,
     task: ListPlus,
     delete: Trash2,
@@ -93,6 +127,17 @@ export function Dialog({
         if (id && ref.current)
           delete ref.current.querySelector("form")!.dataset.dirty;
         if (id) location.hash = "/project/" + encodeURIComponent(id);
+        return;
+      }
+      case "quick": {
+        const form = new FormData(ref.current!.querySelector("form")!);
+        await saveTask(
+          String(form.get("destination")),
+          name,
+          description.trim(),
+          undefined,
+          readDetails(form),
+        );
         return;
       }
       case "task":
@@ -196,8 +241,13 @@ export function Dialog({
     );
   } else {
     const project = action.kind === "project";
-    title = (item ? "Edit " : "New ") + action.kind;
-    submit = item ? "Save changes" : "Create " + action.kind;
+    const quick = action.kind === "quick";
+    title = quick ? "New task" : (item ? "Edit " : "New ") + action.kind;
+    submit = quick
+      ? "Add task"
+      : item
+        ? "Save changes"
+        : "Create " + action.kind;
     fields = (
       <>
         <label>
@@ -212,6 +262,15 @@ export function Dialog({
             }
           />
         </label>
+        {quick && (
+          <>
+            <Destination projects={projects} current={action.current} />
+            <label>
+              Due date
+              <input type="date" max="9999-12-31" name="due" />
+            </label>
+          </>
+        )}
         <details open={!!item}>
           <summary>Description (optional)</summary>
           <textarea
@@ -233,7 +292,13 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className={action.kind === "task" ? "editor" : undefined}
+      className={
+        action.kind === "task"
+          ? "editor"
+          : action.kind === "quick"
+            ? "quick"
+            : undefined
+      }
       aria-labelledby="dialog-title"
       onCancel={(e) => {
         e.preventDefault();
@@ -242,6 +307,8 @@ export function Dialog({
     >
       <form
         onChange={() => {
+          if (action.kind === "quick")
+            ref.current!.querySelector("form")!.dataset.dirty = "true";
           if (action.kind === "project" || action.kind === "task") {
             dirty.current = true;
             ref.current!.querySelector("form")!.dataset.dirty = "true";
@@ -301,7 +368,9 @@ export function Dialog({
             ) : (
               <button
                 disabled={
-                  (action.kind === "project" || action.kind === "task") &&
+                  (action.kind === "project" ||
+                    action.kind === "task" ||
+                    action.kind === "quick") &&
                   !name.trim()
                 }
                 className={backup ? "danger" : "primary"}

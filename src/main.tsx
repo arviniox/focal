@@ -20,6 +20,8 @@ import {
 import { createRoot } from "react-dom/client";
 import { useLiveQuery } from "dexie-react-hooks";
 import {
+  CalendarDays,
+  Focus,
   Archive,
   PanelLeftClose,
   PanelLeftOpen,
@@ -36,7 +38,6 @@ import {
   CircleDashed,
   CircleDot,
   DatabaseBackup,
-  Ellipsis,
   FolderPlus,
   ChevronRight,
   LayoutDashboard,
@@ -58,6 +59,7 @@ import {
   Trash2,
 } from "lucide-react";
 import {
+  setFocus,
   archive,
   undoDelete,
   restoreProject,
@@ -74,8 +76,11 @@ import {
   type Status,
   type Task,
 } from "./data";
-import { Dialog, type Action } from "./Dialogs";
+import { Menu } from "./Menu";
+import { Today, FocusPicker, useDay } from "./Today";
+import { Destination, Dialog, type Action } from "./Dialogs";
 import "./style.css";
+import "./today.css";
 
 type Open = (action: Action) => void;
 type Write = (operation: () => Promise<void>) => void;
@@ -87,65 +92,6 @@ function SymbolIcon({ id }: { id: string }) {
     <span className="symbol">
       <Icon />
     </span>
-  );
-}
-
-function Menu({
-  label,
-  trigger,
-  children,
-}: {
-  label: string;
-  trigger?: ReactNode;
-  children: ReactNode;
-}) {
-  const [visible, setVisible] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!visible) return;
-    function dismiss(e: Event) {
-      if (!ref.current?.contains(e.target as Node)) setVisible(false);
-    }
-    document.addEventListener("pointerdown", dismiss);
-    document.addEventListener("focusin", dismiss);
-    return () => {
-      document.removeEventListener("pointerdown", dismiss);
-      document.removeEventListener("focusin", dismiss);
-    };
-  }, [visible]);
-  return (
-    <div
-      ref={ref}
-      className="relative shrink-0"
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          setVisible(false);
-          ref.current?.querySelector("button")?.focus();
-        }
-      }}
-    >
-      <button
-        aria-label={label}
-        aria-expanded={visible}
-        onClick={(event) => {
-          event.currentTarget.focus();
-          setVisible(!visible);
-        }}
-      >
-        {trigger ?? <Ellipsis />}
-      </button>
-      {visible && (
-        <div
-          className={"popup " + (trigger ? "left-0" : "right-0")}
-          onClick={() => {
-            ref.current?.querySelector("button")?.focus();
-            setVisible(false);
-          }}
-        >
-          {children}
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -291,16 +237,17 @@ function Gauge({
   );
 }
 
+const prefPrefix = import.meta.env.MODE === "demo" ? "focal-demo." : "focal.";
 function preference(key: string) {
   try {
-    return localStorage.getItem("focal." + key);
+    return localStorage.getItem(prefPrefix + key);
   } catch {
     return null;
   }
 }
 function remember(key: string, value: string) {
   try {
-    localStorage.setItem("focal." + key, value);
+    localStorage.setItem(prefPrefix + key, value);
   } catch {
     /* Preferences are optional. */
   }
@@ -587,12 +534,14 @@ function TaskEntry({
   board,
   autoFocus,
   projectId,
+  projects,
   onCreated,
   write,
 }: {
   board: boolean;
   autoFocus: boolean;
   projectId: string;
+  projects: Project[];
   onCreated: () => void;
   write: Write;
 }) {
@@ -668,7 +617,7 @@ function TaskEntry({
         write(async () => {
           try {
             await saveTask(
-              projectId,
+              String(new FormData(form).get("destination") ?? projectId),
               title,
               description,
               undefined,
@@ -744,6 +693,7 @@ function TaskEntry({
       </div>
       {expanded && (
         <div className="compose-body">
+          <Destination projects={projects} current={projectId} />
           <textarea
             name="description"
             aria-label="Task description"
@@ -769,12 +719,21 @@ function TaskEntry({
 
 const statusIcons = [CircleDashed, CircleDot, CheckCircle2];
 function Board({
+  projects,
+  focus,
+  toggle,
   guide,
   project,
   tasks,
   open,
   write,
-}: { project: Project; tasks: Task[] } & ViewProps) {
+}: {
+  projects: Project[];
+  focus: string[];
+  toggle: (task: Task) => void;
+  project: Project;
+  tasks: Task[];
+} & ViewProps) {
   const [board, setBoard] = useState(() => preference("view") === "Board");
   const [current, setCurrent] = useState<Status>(
     () =>
@@ -1074,6 +1033,12 @@ function Board({
                 Resume work
               </button>
             )}
+            {!done && (
+              <button onClick={() => toggle(task)}>
+                <Focus />
+                {focus.includes(task.id) ? "Remove from focus" : "Add to focus"}
+              </button>
+            )}
             <button onClick={() => open({ kind: "task", task, project })}>
               <Pencil />
               Edit task
@@ -1173,6 +1138,7 @@ function Board({
           <TaskEntry
             board={board}
             autoFocus={tasks.length === 0}
+            projects={projects}
             projectId={project.id}
             write={write}
             onCreated={() => {
@@ -1390,6 +1356,8 @@ function RecentProjects({
   ) : null;
 }
 function App() {
+  const day = useDay();
+  const [picker, setPicker] = useState<{ candidate?: Task }>();
   const removed = useDeletions<BoardRecord>();
   const deletedProject = removed.item;
   const [theme, setTheme] = useState(() => {
@@ -1420,6 +1388,7 @@ function App() {
         history.replaceState(null, "", event.oldURL);
         return;
       }
+      setPicker(undefined);
       setHash(location.hash);
       setAction(undefined);
       setError("");
@@ -1477,6 +1446,47 @@ function App() {
       return null;
     }
   }, []);
+  const active = data?.projects.filter((p) => !p.archived) ?? [];
+  function quick() {
+    if (!active.length) {
+      setAction({ kind: "project" });
+      return;
+    }
+    let recent: string[] = [];
+    try {
+      const saved = JSON.parse(preference("recent") ?? "[]");
+      if (Array.isArray(saved)) recent = saved;
+    } catch {
+      /* Storage may be disabled. */
+    }
+    const current =
+      active.length === 1
+        ? active[0].id
+        : recent.find((id) => active.some((p) => p.id === id));
+    setAction({ kind: "quick", current });
+  }
+  const onQuick = useEffectEvent(quick);
+  useEffect(() => {
+    function shortcut(e: KeyboardEvent) {
+      if (
+        e.key.toLowerCase() !== "n" ||
+        e.defaultPrevented ||
+        e.isComposing ||
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        document.querySelector("dialog[open],.task-entry") ||
+        (e.target as HTMLElement).closest(
+          "input,textarea,select,[contenteditable]",
+        )
+      )
+        return;
+      e.preventDefault();
+      onQuick();
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
   if (data === undefined) return <div className="empty">Loading projects…</div>;
   if (!data)
     return (
@@ -1495,6 +1505,13 @@ function App() {
   const project = data.projects.find(
     (p) => !p.archived && hash === "#/project/" + encodeURIComponent(p.id),
   );
+  const today = active.length > 0 && (!hash || hash === "#/today");
+  const focus = data.focus ?? [];
+  function toggle(task: Task) {
+    const selected = focus.includes(task.id);
+    if (!selected && focus.length === 3) setPicker({ candidate: task });
+    else write(() => setFocus(task, !selected));
+  }
   const write: Write = async (operation) => {
     setError("");
     try {
@@ -1508,7 +1525,7 @@ function App() {
   return (
     <div className={compact ? "shell compact" : "shell"}>
       <nav>
-        <a className="brand" href="#/" aria-label="Focal">
+        <a className="brand" href="#/today" aria-label="Focal">
           <span>
             focal<b>.</b>
           </span>
@@ -1525,10 +1542,19 @@ function App() {
           {compact ? <PanelLeftOpen /> : <PanelLeftClose />}
         </button>
         <a
+          href="#/today"
+          title="Today"
+          aria-label="Today"
+          aria-current={today ? "page" : undefined}
+        >
+          <CalendarDays />
+          <span>Today</span>
+        </a>
+        <a
           href="#/"
           title="Projects"
           aria-label="Projects"
-          aria-current={!archived ? "page" : undefined}
+          aria-current={!archived && !today ? "page" : undefined}
         >
           <LayoutDashboard />
           <span>Projects</span>
@@ -1542,6 +1568,17 @@ function App() {
           <Archive />
           <span>Archive</span>
         </a>
+        {!today && !project && (active.length > 0 || archived) && (
+          <button
+            onClick={quick}
+            aria-label={active.length ? "New task" : "New project"}
+            title={active.length ? "New task (N)" : "New project"}
+            aria-keyshortcuts="N"
+          >
+            <Plus />
+            <span>{active.length ? "New task" : "New project"}</span>
+          </button>
+        )}
         <RecentProjects projects={data.projects} current={project?.id} />
         <button
           type="button"
@@ -1566,8 +1603,21 @@ function App() {
       </nav>
       <div className="min-w-0">
         {error && <p role="alert">{error}</p>}
-        {project ? (
+        {today ? (
+          <Today
+            day={day}
+            open={setAction}
+            data={data}
+            write={write}
+            quick={quick}
+            pick={() => setPicker({})}
+            toggle={toggle}
+          />
+        ) : project ? (
           <Board
+            projects={active}
+            focus={focus}
+            toggle={toggle}
             key={project.id}
             project={project}
             tasks={data.tasks.filter((t) => t.projectId === project.id)}
@@ -1600,8 +1650,16 @@ function App() {
           </button>
         </div>
       )}
+      {picker && (
+        <FocusPicker
+          data={data}
+          candidate={picker.candidate}
+          close={() => setPicker(undefined)}
+        />
+      )}
       {action && (
         <Dialog
+          projects={active}
           action={action}
           onRemoved={(board) => {
             document

@@ -17,6 +17,15 @@ try {
   expect(
     await worker.evaluate(() => globalThis.chrome.sidePanel.getPanelBehavior()),
   ).toEqual({ openPanelOnActionClick: true });
+  if (env.PANEL_LOCAL === "1") {
+    await ctx.route("https://arviniox.github.io/focal/**", (route) => {
+      const pathname = new URL(route.request().url()).pathname;
+      const asset = pathname.slice("/focal/".length) || "index.html";
+      if (!/^(assets\/)?[\w.-]+$/.test(asset) || asset === "..")
+        return route.abort();
+      return route.fulfill({ path: path.resolve("dist", asset) });
+    });
+  }
   const site = ctx.pages()[0];
   await site.goto("https://arviniox.github.io/focal/");
   await site
@@ -27,11 +36,21 @@ try {
   await site.getByLabel("Task title").fill("Check sharing");
   await site.getByLabel("Task title").press("Enter");
   await expect(site.getByRole("checkbox")).toBeVisible();
+  await site.getByRole("button", { name: "Manage Check sharing" }).click();
+  await site.getByRole("button", { name: "Add to focus" }).click();
   const page = await ctx.newPage();
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto(new URL("index.html", worker.url()).href);
   const panel = page.frameLocator("iframe");
   await expect(page.locator("section[role=status]")).toBeHidden();
+  async function openProjects() {
+    await expect(panel.getByRole("heading", { name: "Today" })).toBeVisible();
+    await panel.getByRole("link", { name: "Projects", exact: true }).click();
+  }
+  await expect(panel.locator(".my-focus")).toContainText("Check sharing");
+  await panel.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(site.locator(".working-label")).toBeVisible();
+  await openProjects();
   const project = panel.getByRole("link", { name: /Portfolio redesign/ });
   await expect(project.locator(".percent")).toHaveText("0%");
   await expect(panel.locator(".gauge")).toBeVisible();
@@ -43,6 +62,7 @@ try {
   await panel.getByRole("checkbox").click({ timeout: 5000 });
   await expect(site.getByRole("checkbox")).toBeChecked();
   await page.getByRole("button", { name: "Reload" }).click();
+  await openProjects();
   await expect(project.locator(".percent")).toHaveText("100%");
   await site.getByLabel("Task title").fill("Review mobile layout");
   await site.getByLabel("Task title").press("Enter");
@@ -65,6 +85,7 @@ try {
   await expect(page.locator("body")).not.toHaveCSS("color", "rgb(0, 0, 0)");
   await ctx.setOffline(false);
   await page.getByRole("button", { name: "Retry" }).click();
+  await openProjects();
   await expect(project.locator(".percent")).toHaveText("100%");
 } finally {
   await ctx.close();

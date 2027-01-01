@@ -33,6 +33,9 @@
   font-size: 13px;
   gap: 4px;
 }
+#root .today .primary {
+  min-height: 44px;
+}
 #root .project-link {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
